@@ -41,15 +41,15 @@ window.__jsUp = true
     $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#tNote').textContent = u.note; $('#tReq').textContent = u.req
     $('#mPrice').textContent = L === 'ja' ? '1回 10円' : '10 yen a turn'; $('#mName').textContent = L === 'ja' ? '一般人' : 'FOLKS'; $('#knob').setAttribute('aria-label', u.turn)
     $('#shop').dataset.who = u.shop; $('#capT').textContent = u.open
-    $('#bAgain').textContent = u.again; $('#bZukan2').textContent = u.zukan;
+    $('#bRetry').textContent = u.again; $('#bZukan2').textContent = u.zukan; $('#bBack').textContent = u.back; $('#bPostOneT').textContent = u.post;
     $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#bHome').textContent = u.back; $('#loadT').textContent = u.load
     $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note
     $('#howBody').innerHTML = ''; for (const s of u.how) { const li = document.createElement('li'); li.textContent = s; $('#howBody').appendChild(li) }
     document.title = L === 'ja' ? '一般人ガチャ | 駄菓子屋のガチャガチャで、そのへんの人を集める' : 'Random Folks Gacha'
     placeTitle()
   }
-  $('#bLang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; save.lang = L; store(); applyLang(); if (!$('#vZukan').hidden) renderZukan(); if (!$('#vEnd').hidden) renderEnd() }
-  function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; $('#bHome').hidden = v !== 'vPlay'; if (v === 'vTitle') placeTitle() }
+  $('#bLang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; save.lang = L; store(); applyLang(); if (!$('#vZukan').hidden) renderZukan(); if (!$('#vEnd').hidden) renderEnd(); if (!$('#vResult').hidden && lastRes) showResult(lastRes.p, lastRes.isNew, true) }
+  function show(v) { for (const id of ['vTitle', 'vPlay', 'vResult', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; $('#bHome').hidden = v !== 'vPlay'; if (v === 'vTitle') placeTitle() }
   function say(k) { const s = $('#shop'); s.textContent = pick(D.SHOP[L][k]) }
 
   // スタート画面の3枚は、題名の字の下端からボタンの上端までに収める
@@ -160,11 +160,11 @@ window.__jsUp = true
   // 等級ごとの出方: N は静か・R は光る音・SR は光ってベル・シークレットは大当たり（ベル・紙吹雪・「シークレット！」）
   function reveal(p) {
     const isNew = G.add(save.own, p); store(); say(p.k)
-    if (p.k === 's') return atari(() => showCard(p, isNew))
+    if (p.k === 's') return atari(() => showResult(p, isNew))
     if (p.k === 'a') { flash(); ring(6, 0.6); sfx('chime', { vol: 0.5, delay: 0.2 }); sfx('j3', { vol: 0.45, delay: 0.35 }) }
     else if (p.k === 'b') { sfx('open', { vol: 0.8 }); sfx('chime', { vol: 0.4, delay: 0.1 }) }
     else sfx('card', { vol: 0.8 })
-    showCard(p, isNew)
+    showResult(p, isNew)
   }
   function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go') }
   function atari(then) {
@@ -192,12 +192,37 @@ window.__jsUp = true
     $('#bNext').textContent = view ? U().close : st && st.coins > 0 ? U().next : U().toEnd
     o.hidden = false
   }
-  $('#bNext').onclick = () => {
-    $('#cardOv').hidden = true; sfx('place', { vol: 0.4 })
-    if (viewOnly) return
-    busy = false; cur = null
-    if (st.coins <= 0) { say('out'); setTimeout(endSeq, 700 * T()) } else { say('hi'); placeFinger('knob') }
+  // 図鑑からカードを見る時だけ（とじる）
+  $('#bNext').onclick = () => { $('#cardOv').hidden = true; sfx('place', { vol: 0.4 }) }
+
+  // ---- 1回ごとの結果画面（カード・もう1回まわす・Xでポスト・戻る。下に横丁の支援リンクと広告）----
+  let lastRes = null, oneBlob = null, oneP = null
+  function fitCard() {
+    const w = $('#rWrap'), c = $('#rBox .card'); if (!c || $('#vResult').hidden) return
+    const H = w.clientHeight - 12, maxW = Math.min(300, innerWidth * 0.84)
+    let cw = maxW
+    for (let i = 0; i < 3; i++) { c.style.width = cw + 'px'; const ph = c.querySelector('.ph'), textH = c.offsetHeight - ph.offsetHeight; cw = Math.max(140, Math.min(maxW, (H - textH) * 0.75)) }
+    c.style.width = cw + 'px'
   }
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fitCard)).observe($('#rWrap'))
+  function showResult(p, isNew, relang) {
+    lastRes = { p, isNew }
+    const u = U(), v = $('#vResult'); v.className = 'view ' + p.k
+    $('#rBox').innerHTML = ''; $('#rBox').appendChild(cardEl(p, isNew))
+    const n = st ? st.got.length : 1
+    $('#rT').textContent = L === 'ja' ? `${n}回目の結果` : `Turn ${n}`
+    $('#rLeft').textContent = st && st.coins > 0 ? (L === 'ja' ? `のこり ${st.coins}回` : `${st.coins} left`) : (L === 'ja' ? 'これで最後' : 'Last one')
+    $('#bAgain').textContent = st && st.coins > 0 ? u.next : u.toEnd
+    show('vResult'); requestAnimationFrame(fitCard)
+    if (!relang) prepOne(p)
+  }
+  $('#bAgain').onclick = () => {
+    sfx('place', { vol: 0.4 }); busy = false; cur = null
+    if (!st) return
+    if (st.coins <= 0) { say('out'); return endSeq() }
+    show('vPlay'); say('hi'); placeFinger('knob')
+  }
+  $('#bBack').onclick = () => $('#bHome').onclick()
 
   // ---- 結果 ----
   function endSeq() { show('vEnd'); renderEnd(); prepShare(); sfx('j0', { vol: 0.4 }) }
@@ -250,6 +275,36 @@ window.__jsUp = true
     c.fillStyle = '#f6ecd2'; c.font = '700 26px "Zen Kaku Gothic New"'; c.textAlign = 'center'; c.fillText('tom3games.com/play/ippanjin-gacha', W / 2, H - 26)
     return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.9))
   }
+  // 1回ごとの結果を1枚の画像にする（1080x1350）。結果画面を出した時に先に作る
+  async function makeOne(p) {
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')
+    try { await Promise.all(['900 40px "Zen Kaku Gothic New"', '400 40px "Zen Antique"'].map(f => document.fonts.load(f))) } catch (e) {}
+    const x = P[p.id], [bg, ph] = await Promise.all([loadImg('img/bg.webp'), loadImg(img(p.id))])
+    cover(c, bg, 0, 0, W, H, 0.4); c.fillStyle = 'rgba(30,16,6,.55)'; c.fillRect(0, 0, W, H)
+    c.save(); c.translate(W / 2, 96); c.rotate(-0.015); c.fillStyle = '#f7e27a'; c.fillRect(-440, -62, 880, 124); c.strokeStyle = '#c8281e'; c.lineWidth = 7; c.strokeRect(-440, -62, 880, 124)
+    c.font = '400 76px "Zen Antique"'; c.textBaseline = 'middle'; const t1 = U().t1 + (L === 'en' ? ' ' : ''), t2 = U().t2, w1 = c.measureText(t1).width, w2 = c.measureText(t2).width
+    c.fillStyle = '#c8281e'; c.fillText(t1, -(w1 + w2) / 2, 2); c.fillStyle = '#2b1d12'; c.fillText(t2, -(w1 + w2) / 2 + w1, 2); c.restore()
+    const cw = 640, ch = 853, cx = (W - cw) / 2, cy = 196
+    c.fillStyle = '#fffdf5'; c.fillRect(cx - 16, cy - 16, cw + 32, ch + 300)
+    cover(c, ph, cx, cy, cw, ch)
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left'
+    c.font = '400 50px "Zen Antique"'; const bw = c.measureText(rk(p.k)).width + 32; c.fillStyle = RKC[p.k]; c.fillRect(cx + 16, cy + 16, bw, 68); c.fillStyle = '#fff'; c.fillText(rk(p.k), cx + 32, cy + 68)
+    c.fillStyle = '#2b1d12'; c.font = '900 46px "Zen Kaku Gothic New"'; const nl = wrap(c, nm(x), cx, cy + ch + 64, cw, 54, 2)
+    c.fillStyle = '#4a3626'; c.font = '700 32px "Zen Kaku Gothic New"'; wrap(c, L === 'ja' ? x.d : x.de, cx, cy + ch + 64 + nl * 54 + 10, cw, 44, 3)
+    c.fillStyle = '#f6ecd2'; c.font = '700 26px "Zen Kaku Gothic New"'; c.textAlign = 'center'; c.fillText('tom3games.com/play/ippanjin-gacha', W / 2, H - 22)
+    return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.9))
+  }
+  function prepOne(p) { oneBlob = null; const want = p; oneP = makeOne(p).then(bl => { if (lastRes && lastRes.p === want) oneBlob = bl; return bl }).catch(() => null) }
+  $('#bPostOne').onclick = async () => {
+    if (!lastRes) return
+    const p = lastRes.p, u = U(), text = fill(u.share, { r: rk(p.k), n: nm(P[p.id]) }), blob = oneBlob || await oneP
+    if (blob) {
+      try { const f = new File([blob], 'ippanjin-gacha.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: text + ' ' + SITE }); return } } catch (e) { if (e && e.name === 'AbortError') return }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ippanjin-gacha.jpg'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); toast(u.saved)
+    }
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SITE), '_blank', 'noopener')
+  }
+  window.__igOne = () => oneP
   function prepShare() { shareBlob = null; const run = st; shareP = makeShare().then(bl => { if (st === run) shareBlob = bl; return bl }).catch(() => null) }
   function shareText() { const b = st && G.bestOf(st.got), u = U(); return b ? fill(u.share, { r: rk(b.k), n: nm(P[b.id]) }) : u.shareNone }
   function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => { e.hidden = true }, 3200) }
@@ -283,12 +338,12 @@ window.__jsUp = true
   // 遊んでいる途中でタイトルへ戻る（回した後でも戻れるように・2026-12-03 本人「回した後戻られへん」）
   $('#bHome').onclick = () => {
     st = null; cur = null; busy = false; turn = null
-    for (const id of ['#capOv', '#cardOv', '#atari']) $(id).hidden = true
+    for (const id of ['#capOv', '#cardOv', '#atari']) $(id).hidden = true; lastRes = null
     $('#outCap').hidden = true; $('#finger').hidden = true; $('.dome').classList.remove('shake')
     sfx('place', { vol: 0.4 }); show('vTitle')
   }
   $('#bStart').onclick = start
-  $('#bAgain').onclick = start
+  $('#bRetry').onclick = start
   $('#bHow').onclick = () => { $('#how').hidden = false }
   $('#howBtn').onclick = () => { $('#how').hidden = true }
   // 風鈴はときどき
@@ -298,7 +353,7 @@ window.__jsUp = true
   window.ig = {
     get st() { return st }, get own() { return save.own }, get busy() { return busy }, D, G, played,
     fast(on) { window.__igFast = !!on },
-    get cur() { return cur },
+    get cur() { return cur }, get lastRes() { return lastRes },
     knobXY() { const r = knob.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width / 2 } },
     capXY() { const e = $('#outCap'); if (e.hidden) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
     bigXY() { const r = $('#bigCap').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },

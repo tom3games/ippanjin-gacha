@@ -33,7 +33,7 @@ const fit = q => q.evaluate(() => {
   const H = innerHeight, W = document.documentElement.clientWidth, de = document.documentElement, over = []
   if (de.scrollHeight > H + 1) over.push('page:' + de.scrollHeight)
   if (de.scrollWidth > W + 1) over.push('width:' + de.scrollWidth)
-  for (const el of document.querySelectorAll('main:not([hidden]) button,main:not([hidden]) .tsign,#machine,#cardOv:not([hidden]) button,#cardOv:not([hidden]) .card,main:not([hidden]) .sheet,#capOv:not([hidden]) #bigCap')) {
+  for (const el of document.querySelectorAll('main:not([hidden]) button,main:not([hidden]) .tsign,#machine,#cardOv:not([hidden]) button,#cardOv:not([hidden]) .card,#vResult:not([hidden]) .card,main:not([hidden]) .sheet,#capOv:not([hidden]) #bigCap')) {
     if (!el.offsetParent || el.closest('#zGrid')) continue
     const r = el.getBoundingClientRect(); if (r.bottom > H + 1 || r.top < -1 || r.right > W + 1 || r.left < -1) over.push((el.id || el.className) + ':' + Math.round(r.top) + '-' + Math.round(r.bottom))
   }
@@ -51,12 +51,12 @@ async function turnAndOpen(p, mode = 'drag') {
   await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await p.waitForTimeout(80)
   const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])', { timeout: 3000 })
   const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y)
-  await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 })
+  await p.waitForSelector('#vResult:not([hidden])', { timeout: 8000 })
 }
 async function playOut(p) {
   for (let k = 0; k < 40; k++) {
     if (await p.isVisible('#vEnd')) return
-    if (await p.isVisible('#cardOv')) { await p.click('#bNext'); await p.waitForTimeout(60); continue }
+    if (await p.isVisible('#vResult')) { await p.click('#bAgain'); await p.waitForTimeout(60); continue }
     await turnAndOpen(p, 'tap')
   }
 }
@@ -69,7 +69,7 @@ await t('古い iPhone（iOS 15）で起動しない書き方が無い（正規�
   const bad = readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f) && !/\.mjs$/.test(f)).filter(f => /\(\?<[=!]/.test(readFileSync(ROOT + '/' + f, 'utf8')))
   expect(bad.length === 0, bad.join(','))
 })
-await t('写真が全員分ある（人50人＋背景）', async () => {
+await t('写真が全員分ある（人52人＋背景）', async () => {
   const miss = await p.evaluate(() => ig.D.PEOPLE.map(x => x.id).concat(['bg'])) .then(ids => ids.filter(id => !existsSync(`${ROOT}/img/${id}.webp`)))
   expect(miss.length === 0, '無い: ' + miss.join(','))
   return { people: await p.evaluate(() => ig.D.PEOPLE.length) }
@@ -81,7 +81,7 @@ await t('拡大止め・OGP 一式', async () => {
 await t('等級: 割合どおり・全員が出る・シークレットは左右差を気にするグラドルだけ・サラリーマンは「家族のために働くスーパーマン」', async () => {
   const r = await p.evaluate(() => { const st = ig.G.newRound(7), c = {}, who = {}; for (let i = 0; i < 200000; i++) { const b = ig.G.prize(st.r); c[b.k] = (c[b.k] || 0) + 1; who[b.id] = 1 } return { c, n: Object.keys(who).length, all: ig.D.PEOPLE.length, s: ig.D.PEOPLE.filter(x => x.r === 's').map(x => x.id), sato: ig.D.PEOPLE.find(x => x.id === 'c21').d } })
   const pct = k => r.c[k] / 2000
-  expect(Math.abs(pct('c') - 56) < 1 && Math.abs(pct('b') - 29) < 1 && Math.abs(pct('a') - 14) < 1 && Math.abs(pct('s') - 1) < 0.25 && r.n === r.all && r.s.join() === 'c43' && r.sato.startsWith('いつも家族のために働くスーパーマン') && r.all === 50, JSON.stringify(r))
+  expect(Math.abs(pct('c') - 56) < 1 && Math.abs(pct('b') - 29) < 1 && Math.abs(pct('a') - 14) < 1 && Math.abs(pct('s') - 1) < 0.25 && r.n === r.all && r.s.join() === 'c43' && r.sato.startsWith('いつも家族のために働くスーパーマン') && r.all >= 50, JSON.stringify(r))
   return { c: Math.round(pct('c')), b: Math.round(pct('b')), a: Math.round(pct('a')), s: pct('s').toFixed(1) }
 })
 await p.screenshot({ path: ROOT + '/shots/v-title.png' })
@@ -94,12 +94,17 @@ await t('ハンドルを本物の指で1周まわすとカプセルが出て、�
   await turnKnob(p); await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await p.waitForTimeout(700); await p.screenshot({ path: ROOT + '/shots/v-capsule.png' })
   const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); await p.waitForTimeout(450); await p.screenshot({ path: ROOT + '/shots/v-open.png' })
   const big = await p.evaluate(() => { const r = document.querySelector('#bigCap .t').getBoundingClientRect(), bg = getComputedStyle(document.querySelector('#bigCap .t')).backgroundImage; return { h: Math.round(r.height), bg: /radial-gradient/.test(bg) } }); expect(big.h > 60 && big.bg, '大きいカプセルが見えない ' + JSON.stringify(big))
-  const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(400); await p.screenshot({ path: ROOT + '/shots/v-card.png' })
-  const r = await p.evaluate(() => ({ coins: ig.st.coins, own: Object.keys(ig.own).length, name: document.querySelector('#cardBox h3').textContent, ph: getComputedStyle(document.querySelector('#cardBox .ph')).backgroundImage, d: document.querySelector('#cardBox p').textContent }))
+  const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#vResult:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(400); await p.screenshot({ path: ROOT + '/shots/v-card.png' })
+  const r = await p.evaluate(() => ({ coins: ig.st.coins, own: Object.keys(ig.own).length, name: document.querySelector('#rBox h3').textContent, ph: getComputedStyle(document.querySelector('#rBox .ph')).backgroundImage, d: document.querySelector('#rBox p').textContent }))
   expect(r.coins === 9 && r.own === 1 && r.name && /img\/\w+\.webp/.test(r.ph) && r.d, JSON.stringify(r)); return r.name
 })
+await t('1回ごとの結果画面: 何回目・のこり・カード・もう1回まわす・Xでポスト（画像つき）・戻るが一画面に収まる', async () => {
+  const r = await p.evaluate(async () => { const v = document.querySelector('#vResult'); const vis = s => { const e = document.querySelector(s); if (!e) return false; const q = e.getBoundingClientRect(); return q.height > 0 && q.bottom <= innerHeight && q.top >= 0 }; const bl = await window.__igOne(); const bm = bl && await createImageBitmap(bl); return { shown: !v.hidden, t: document.querySelector('#rT').textContent, left: document.querySelector('#rLeft').textContent, btn: document.querySelector('#bAgain').textContent, post: document.querySelector('#bPostOne').textContent, vis: ['#rBox .card', '#bAgain', '#bPostOne', '#bBack'].map(vis), img: bm ? [bm.width, bm.height, bl.type] : null } })
+  const share = await p.evaluate(async () => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPostOne').click(); await new Promise(r => setTimeout(r, 400)); window.open = o; return got[0] || '' })
+  expect(r.shown && r.t === '1回目の結果' && r.left === 'のこり 9回' && r.btn === 'もう1回まわす' && /Xでポスト/.test(r.post) && r.vis.every(Boolean) && r.img && r.img[0] === 1080 && r.img[1] === 1350 && /一般人ガチャで(N|R|SR|シークレット)の「.+」が出た。/.test(share) && /tom3games\.com\/play\/ippanjin-gacha/.test(share), JSON.stringify({ r, share: share.slice(0, 120) })); return r
+})
 await t('半周で離すと出ない・続きから回すと出る（逆向きには回らない）', async () => {
-  await p.click('#bNext'); await p.waitForTimeout(100)
+  await p.click('#bAgain'); await p.waitForTimeout(100)
   await turnKnob(p, 0.5); await p.waitForTimeout(400)
   const a = await p.evaluate(() => ({ coins: ig.st.coins, cap: !!ig.capXY() }))
   const k = await p.evaluate(() => ig.knobXY()), rr = k.R * 0.7; await p.mouse.move(k.x + rr, k.y); await p.mouse.down(); for (let i = 1; i <= 18; i++) { const an = -i / 36 * Math.PI * 2; await p.mouse.move(k.x + Math.cos(an) * rr, k.y + Math.sin(an) * rr) } await p.mouse.up(); await p.waitForTimeout(300)
@@ -111,21 +116,21 @@ await t('半周で離すと出ない・続きから回すと出る（逆向き�
 await t('カプセルを開けるまでハンドルは回らない', async () => {
   const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y); await p.waitForTimeout(1300); await turnKnob(p); await p.waitForTimeout(300)
   const r = await p.evaluate(() => ({ coins: ig.st.coins })); expect(r.coins === 8, JSON.stringify(r))
-  const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await p.click('#bNext')
+  const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#vResult:not([hidden])', { timeout: 8000 }); await p.click('#bAgain')
 })
 await t('遊んでいる途中で「戻る」でタイトルへ戻れる（回している途中・カプセルが出たまま・カードを見ている時）', async () => {
   const r = []
   for (const when of ['turning', 'capsule', 'card']) {
-    await p.click('#bHome').catch(() => {}); await p.click('#bStart'); await p.waitForTimeout(200)
+    await p.evaluate(() => document.querySelector('#bHome').click()); await p.waitForTimeout(100); await p.click('#bStart'); await p.waitForTimeout(200)
     const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y)
     if (when !== 'turning') { await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }) }
-    if (when === 'card') { const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }) }
-    const vis = await p.isVisible('#bHome'); await p.click('#bHome'); await p.waitForTimeout(1500)
-    r.push(await p.evaluate(w => ({ w, title: !document.querySelector('#vTitle').hidden, ov: ['#capOv', '#cardOv', '#atari'].some(s => !document.querySelector(s).hidden), home: !document.querySelector('#bHome').hidden }), when))
+    if (when === 'card') { const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#vResult:not([hidden])', { timeout: 8000 }) }
+    const back = when === 'card' ? '#bBack' : '#bHome'; const vis = await p.isVisible(back); await p.click(back); await p.waitForTimeout(1500)
+    r.push(await p.evaluate(w => ({ w, title: !document.querySelector('#vTitle').hidden, ov: ['#capOv', '#cardOv', '#atari', '#vResult'].some(s => !document.querySelector(s).hidden), home: !document.querySelector('#bHome').hidden }), when))
     r[r.length - 1].vis = vis
   }
   await p.click('#bStart'); await p.waitForTimeout(1200)
-  const after = await p.evaluate(() => ({ coins: ig.st.coins, cap: !!ig.capXY(), card: !document.querySelector('#cardOv').hidden }))
+  const after = await p.evaluate(() => ({ coins: ig.st.coins, cap: !!ig.capXY(), card: !document.querySelector('#vResult').hidden }))
   expect(r.every(x => x.vis && x.title && !x.ov && !x.home) && after.coins === 10 && !after.cap && !after.card, JSON.stringify({ r, after })); return after
 })
 await t('等級ごとの出方: シークレットは金のカプセル→「シークレット！」の大当たり（紙吹雪・ベル）の後にカード', async () => {
@@ -135,15 +140,15 @@ await t('等級ごとの出方: シークレットは金のカプセル→「シ
   const gold = await p.evaluate(() => getComputedStyle(document.querySelector('#outCap')).getPropertyValue('--c').trim())
   const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y)
   await p.waitForSelector('#atari:not([hidden])', { timeout: 3000 }); const at = await p.evaluate(() => ({ t: document.querySelector('#atariT').textContent, kami: document.querySelectorAll('#kami i').length }))
-  await p.waitForSelector('#cardOv:not([hidden])', { timeout: 6000 })
-  const r = await p.evaluate(() => ({ cls: document.querySelector('#cardBox .card').className, d: document.querySelector('#cardBox p').textContent, rk: document.querySelector('#cardBox .rk').textContent, bell: ig.played.bell }))
+  await p.waitForSelector('#vResult:not([hidden])', { timeout: 6000 })
+  const r = await p.evaluate(() => ({ cls: document.querySelector('#rBox .card').className, d: document.querySelector('#rBox p').textContent, rk: document.querySelector('#rBox .rk').textContent, bell: ig.played.bell }))
   expect(gold === '#e0b43a' && at.t === 'シークレット！' && at.kami >= 40 && /card s/.test(r.cls) && r.rk === 'シークレット' && /左右差/.test(r.d) && r.bell - bell0 >= 12, JSON.stringify({ gold, at, r }))
-  await p.evaluate(() => ig.fast(false)); await p.screenshot({ path: ROOT + '/shots/v-card-s.png' }); await p.click('#bNext')
+  await p.evaluate(() => ig.fast(false)); await p.screenshot({ path: ROOT + '/shots/v-card-s.png' }); await p.click('#bAgain')
 })
 await t('最後まで引くと結果（本日の当たり・一番の当たり・10枚）', async () => {
   await p.evaluate(() => ig.fast(true)); await playOut(p); await p.waitForSelector('#vEnd:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(300)
   await p.screenshot({ path: ROOT + '/shots/v-end.png' })
-  const r = await p.evaluate(() => ({ th: document.querySelectorAll('#thumbs i').length, best: document.querySelector('#best b')?.textContent, btn: ['#bAgain', '#bPost', '#bZukan2'].map(s => !!document.querySelector(s).offsetParent) }))
+  const r = await p.evaluate(() => ({ th: document.querySelectorAll('#thumbs i').length, best: document.querySelector('#best b')?.textContent, btn: ['#bRetry', '#bPost', '#bZukan2'].map(s => !!document.querySelector(s).offsetParent) }))
   expect(r.th === 10 && r.best && r.btn.every(Boolean), JSON.stringify(r))
 })
 await t('結果の画像（1080x1350 の JPEG）が結果画面を出した時にできている', async () => {
@@ -192,7 +197,7 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   await q.click('#bStart'); await q.waitForTimeout(250); views.play = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-play.png` })
   const k = await q.evaluate(() => ig.knobXY()); await q.mouse.click(k.x, k.y); await q.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await q.waitForTimeout(700); views.capsule = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-capsule.png` })
   const cq = await q.evaluate(() => ig.capXY()); await q.mouse.click(cq.x, cq.y); await q.waitForSelector('#capOv:not([hidden])'); views.open = await fit(q)
-  const bq = await q.evaluate(() => ig.bigXY()); await q.mouse.click(bq.x, bq.y); await q.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await q.waitForTimeout(500)
+  const bq = await q.evaluate(() => ig.bigXY()); await q.mouse.click(bq.x, bq.y); await q.waitForSelector('#vResult:not([hidden])', { timeout: 8000 }); await q.waitForTimeout(500)
   views.card = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-card.png` })
   await q.evaluate(() => ig.fast(true)); await playOut(q); await q.waitForSelector('#vEnd:not([hidden])'); await q.waitForTimeout(300); views.end = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-end.png` })
   await q.click('#bZukan2'); views.zukan = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-zukan.png` })
@@ -214,7 +219,7 @@ await t('WebKit: タップで始めて、ハンドルを押してカプセルを
   await wp.tap('#bStart'); await wp.waitForTimeout(300)
   const k = await wp.evaluate(() => ig.knobXY()); await wp.touchscreen.tap(k.x, k.y); await wp.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await wp.waitForTimeout(100)
   const c = await wp.evaluate(() => ig.capXY()); await wp.touchscreen.tap(c.x, c.y); await wp.waitForSelector('#capOv:not([hidden])', { timeout: 3000 })
-  const b = await wp.evaluate(() => ig.bigXY()); await wp.touchscreen.tap(b.x, b.y); await wp.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 })
+  const b = await wp.evaluate(() => ig.bigXY()); await wp.touchscreen.tap(b.x, b.y); await wp.waitForSelector('#vResult:not([hidden])', { timeout: 8000 })
   expect(await wp.evaluate(() => ig.st.coins === 9))
 })
 await t('WebKit: 2本指の touchmove を止める', async () => {

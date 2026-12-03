@@ -61,7 +61,10 @@
     { id: 'c47', r: 'a', ja: '筋肉が先に出勤する男', en: 'His Muscles Arrive First', d: 'スーツのサイズ選びが難しい。本人は今日も胸を張っている。', de: 'Finding a suit that fits is hard. He still walks in chest out.' },
     { id: 'c48', r: 'a', ja: '真顔練習家', en: 'Straight Face Trainee', d: '鏡の前で真顔を練習している。何に備えているのかは不明。', de: 'Practices a straight face in the mirror. What for, nobody knows.' },
     { id: 'c49', r: 'a', ja: '地元のファッションリーダー', en: 'Local Fashion Leader', d: '商店街では知らない人がいない。今日も誰よりもおしゃれ。', de: 'Everyone on the shopping street knows her. Today again, the best dressed of all.' },
-    { id: 'c50', r: 'a', ja: 'ラーメン哲学者', en: 'Ramen Philosopher', d: 'ラーメンを前に、スープの意味を考え始める。気づいたら麺がのびている。', de: 'Starts pondering the meaning of the soup. By the time he is done, the noodles are soggy.' }
+    { id: 'c50', r: 'a', ja: 'ラーメン哲学者', en: 'Ramen Philosopher', d: 'ラーメンを前に、スープの意味を考え始める。気づいたら麺がのびている。', de: 'Starts pondering the meaning of the soup. By the time he is done, the noodles are soggy.' },
+    // 2026-12-03 本人の追加依頼
+    { id: 'c51', r: 'c', ja: 'スティックのりを奥まで戻して返す人', en: 'Returns the Glue Stick Fully Retracted', d: '借りたスティックのりを、奥までしまってから返してくる。次の人は、くるくる回すところから始まる。', de: 'Returns the borrowed glue stick twisted all the way down. The next person has to start by twisting it back up.' },
+    { id: 'c52', r: 'b', ja: '昨日奥さんと喧嘩した人', en: 'Had a Fight with His Wife Last Night', d: '今日はお弁当が無い。カップ麺を見つめる理由は、誰も聞けない。', de: 'No packed lunch today. Nobody dares to ask why he is staring at a cup of instant noodles.' },
   ]
   // 駄菓子屋のおばちゃんのひとこと
   const SHOP = {
@@ -71,15 +74,15 @@
   const UI = {
     ja: {
       t1: '一般人', t2: 'ガチャ', series: '駄菓子屋のガチャガチャ', sub: 'ハンドルを回すと、そのへんの人が出てくる。', start: 'ガチャを回す', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: 'カプセルを詰めています',
-      how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな50人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
-      note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', req: '追加依頼はDMで（@ktomo_dev）', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう1回まわす', toEnd: '結果を見る', newTag: 'NEW',
+      how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな52人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
+      note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', req: '追加依頼はDMで（@ktomo_dev）', post: 'Xでポスト', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう1回まわす', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の当たり', again: 'もう一回', other: '他のバカゲーも遊ぶ', got: '{a}人中 {b}人', locked: '？', back: '戻る',
       share: '一般人ガチャで{r}の「{n}」が出た。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
     },
     en: {
       t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop capsule machine', sub: 'Turn the handle and out comes someone you have definitely seen before.', start: 'Turn', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Filling the capsules',
-      how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 50 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
-      note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', req: 'Requests for new folks: DM @ktomo_dev', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Turn again', toEnd: 'See results', newTag: 'NEW',
+      how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 52 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
+      note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', req: 'Requests for new folks: DM @ktomo_dev', post: 'Post', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Turn again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s prizes', again: 'Play again', other: 'More silly games', got: '{b} of {a}', locked: '?', back: 'Back',
       share: 'I got "{n}" ({r}) from Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',
     },

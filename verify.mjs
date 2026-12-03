@@ -98,10 +98,10 @@ await t('ハンドルを本物の指で1周まわすとカプセルが出て、�
   const r = await p.evaluate(() => ({ coins: ig.st.coins, own: Object.keys(ig.own).length, name: document.querySelector('#rBox h3').textContent, ph: getComputedStyle(document.querySelector('#rBox .ph')).backgroundImage, d: document.querySelector('#rBox p').textContent }))
   expect(r.coins === 9 && r.own === 1 && r.name && /img\/\w+\.webp/.test(r.ph) && r.d, JSON.stringify(r)); return r.name
 })
-await t('1回ごとの結果画面: 何回目・のこり・カード・もう1回まわす・Xでポスト（画像つき）・戻るが一画面に収まる', async () => {
-  const r = await p.evaluate(async () => { const v = document.querySelector('#vResult'); const vis = s => { const e = document.querySelector(s); if (!e) return false; const q = e.getBoundingClientRect(); return q.height > 0 && q.bottom <= innerHeight && q.top >= 0 }; const bl = await window.__igOne(); const bm = bl && await createImageBitmap(bl); return { shown: !v.hidden, t: document.querySelector('#rT').textContent, left: document.querySelector('#rLeft').textContent, btn: document.querySelector('#bAgain').textContent, post: document.querySelector('#bPostOne').textContent, vis: ['#rBox .card', '#bAgain', '#bPostOne', '#bBack'].map(vis), img: bm ? [bm.width, bm.height, bl.type] : null } })
+await t('1回ごとの結果画面: 何回目・のこり・カード・もう一回・Xでポスト（ロゴなし・画像つき）・戻るが1列で一画面に収まり、支援リンクは出ない', async () => {
+  const r = await p.evaluate(async () => { const v = document.querySelector('#vResult'); const vis = s => { const e = document.querySelector(s); if (!e) return false; const q = e.getBoundingClientRect(); return q.height > 0 && q.bottom <= innerHeight && q.top >= 0 }; const bl = await window.__igOne(); const bm = bl && await createImageBitmap(bl); return { shown: !v.hidden, t: document.querySelector('#rT').textContent, left: document.querySelector('#rLeft').textContent, btn: document.querySelector('#bAgain').textContent, post: document.querySelector('#bPostOne').textContent, svg: !!document.querySelector('#bPostOne svg'), sup: !!document.querySelector('#tmSupport,#tmHome'), row: (() => { const t = ['#bAgain', '#bPostOne', '#bBack'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)); return t[0] === t[1] && t[1] === t[2] })(), vis: ['#rBox .card', '#bAgain', '#bPostOne', '#bBack'].map(vis), img: bm ? [bm.width, bm.height, bl.type] : null } })
   const share = await p.evaluate(async () => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPostOne').click(); await new Promise(r => setTimeout(r, 400)); window.open = o; return got[0] || '' })
-  expect(r.shown && r.t === '1回目の結果' && r.left === 'のこり 9回' && r.btn === 'もう1回まわす' && /Xでポスト/.test(r.post) && r.vis.every(Boolean) && r.img && r.img[0] === 1080 && r.img[1] === 1350 && /一般人ガチャで(N|R|SR|シークレット)の「.+」が出た。/.test(share) && /tom3games\.com\/play\/ippanjin-gacha/.test(share), JSON.stringify({ r, share: share.slice(0, 120) })); return r
+  expect(r.shown && r.t === '1回目の結果' && r.left === 'のこり 9回' && r.btn === 'もう一回' && r.post === 'Xでポスト' && !r.svg && r.row && !r.sup && r.vis.every(Boolean) && r.img && r.img[0] === 1080 && r.img[1] === 1350 && /一般人ガチャで(N|R|SR|シークレット)の「.+」が出た。/.test(share) && /tom3games\.com\/play\/ippanjin-gacha/.test(share), JSON.stringify({ r, share: share.slice(0, 120) })); return r
 })
 await t('結果画面の箱が中身ではみ出さない（はみ出すと横丁の広告が出ない）', async () => {
   const r = await p.evaluate(() => { const v = document.querySelector('#vResult'); return { sh: v.scrollHeight, ch: v.clientHeight, sw: v.scrollWidth, cw: v.clientWidth } })
@@ -212,6 +212,17 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
 // X のアプリ内（下に 52px のバー）
 {
   const q = await open(browser, { viewport: { width: 390, height: 760 } }, '?inapp=x')
+  await t('X のアプリ内・広告の場所を取った狭い画面でも、64人どのカードも見出しとボタンに重ならない', async () => {
+    await q.setViewportSize({ width: 360, height: 640 })
+    await q.click('#bStart'); await q.waitForTimeout(200)
+    const r = await q.evaluate(async () => {
+      const ad = document.createElement('div'); ad.style.cssText = 'height:126px;flex:none;margin-top:22px'; document.querySelector('.rBtns').after(ad)
+      const bad = []
+      for (const x of ig.D.PEOPLE) { ig.showCard(x.id); await new Promise(r => requestAnimationFrame(r)); document.querySelector('#rBox .card').getAnimations().forEach(a => a.cancel()); const c = document.querySelector('#rBox .card').getBoundingClientRect(), b = document.querySelector('#bAgain').getBoundingClientRect(), h = document.querySelector('#rHead').getBoundingClientRect(); if (c.bottom > b.top + 1 || c.top < h.bottom - 1 || c.width < 150) bad.push([x.id, Math.round(c.top), Math.round(c.bottom), Math.round(b.top), Math.round(c.width)]) }
+      ad.remove(); return bad
+    })
+    expect(r.length === 0, JSON.stringify(r))
+  })
   await t('X のアプリ内: スタートのボタンが下のバーにかからない', async () => { const r = await q.evaluate(() => { const b = document.querySelector('#bStart').getBoundingClientRect(); return { b: Math.round(b.bottom), H: innerHeight } }); expect(r.b <= r.H - 52, JSON.stringify(r)); return r })
   await q.context().close()
 }

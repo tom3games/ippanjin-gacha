@@ -197,12 +197,16 @@ window.__jsUp = true
 
   // ---- 1回ごとの結果画面（カード・もう1回まわす・Xでポスト・戻る。下に横丁の支援リンクと広告）----
   let lastRes = null, oneBlob = null, oneP = null
+  // カードを結果画面の空きに合わせる。まず幅で合わせ、それでも高い時は写真を低くし、最後に紹介文を2行で切る（はみ出してボタンに重ならない）
   function fitCard() {
     const w = $('#rWrap'), c = $('#rBox .card'); if (!c || $('#vResult').hidden) return
-    const H = w.clientHeight - 12, maxW = Math.min(300, innerWidth * 0.84)
+    const ph = c.querySelector('.ph'); ph.style.height = ''; ph.style.aspectRatio = ''; c.classList.remove('tight')
+    const H = w.clientHeight - 12, maxW = Math.min(300, innerWidth * 0.84), minW = Math.min(maxW, 210)
     let cw = maxW
-    for (let i = 0; i < 3; i++) { c.style.width = cw + 'px'; const ph = c.querySelector('.ph'), textH = c.offsetHeight - ph.offsetHeight; cw = Math.max(140, Math.min(maxW, (H - textH) * 0.75)) }
+    for (let i = 0; i < 3; i++) { c.style.width = cw + 'px'; const textH = c.offsetHeight - ph.offsetHeight; cw = Math.max(minW, Math.min(maxW, (H - textH) * 0.75)) }
     c.style.width = cw + 'px'
+    if (c.offsetHeight > H) c.classList.add('tight')
+    if (c.offsetHeight > H) { ph.style.aspectRatio = 'auto'; ph.style.height = Math.max(60, H - (c.offsetHeight - ph.offsetHeight)) + 'px' }
   }
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fitCard)).observe($('#rWrap'))
   function showResult(p, isNew, relang) {
@@ -358,6 +362,7 @@ window.__jsUp = true
     capXY() { const e = $('#outCap'); if (e.hidden) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
     bigXY() { const r = $('#bigCap').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
     reset() { save.own = {}; store() },
+    showCard(id) { const x = D.PEOPLE.find(q => q.id === id); showResult({ k: x.r, id }, true, true); fitCard() },   // 検査用
   }
 
   applyLang(); show('vTitle')

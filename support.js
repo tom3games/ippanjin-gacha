@@ -35,6 +35,8 @@
   var ko = script.getAttribute('data-ko') ? '개발자에게 ' + script.getAttribute('data-ko') + ' 사 주기' : '개발자 응원하기'
   var again = document.getElementById('bAgain') || document.getElementById('btnAgain') || document.getElementById('btnRestart')
   if (!again || document.getElementById('tmSupport')) return
+  // 結果画面に支援リンクと横丁への導線を出さないゲーム（2026-12-03 一般人ガチャ 本人「お布施と他のバカゲーへの導線はいらない」）。広告は data-ad-anchor を目印に出る
+  if (again.closest('[data-no-support]')) return
 
   var a = document.createElement('a')
   a.id = 'tmSupport'

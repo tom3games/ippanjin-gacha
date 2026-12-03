@@ -20,7 +20,7 @@ for (const [name, bt, opts] of [['chromium', chromium, {}], ['webkit', webkit, {
   await p.evaluate(() => ig.fast(true))
   for (let k = 0; k < 60; k++) {
     if (await p.isVisible('#vEnd')) break
-    if (await p.isVisible('#cardOv')) { await p.click('#bNext'); continue }
+    if (await p.isVisible('#vResult')) { await p.click('#bAgain'); await p.waitForTimeout(100); continue }
     if (await p.isVisible('#capOv')) { const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForTimeout(150); continue }
     const c = await p.evaluate(() => ig.capXY()); if (c) { await p.mouse.click(c.x, c.y); await p.waitForTimeout(150); continue }
     const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y); await p.waitForTimeout(200)

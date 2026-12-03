@@ -1,0 +1,234 @@
+window.__jsUp = true
+;(function () {
+  const D = window.IG_DATA, G = window.IG
+  const $ = s => document.querySelector(s)
+  const Q = new URLSearchParams(location.search)
+  const KEY = 'ippanjin-gacha'
+  let save = { own: {}, lang: null, mute: false }
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)) } catch (e) {} }
+  let L = Q.get('lang') || save.lang || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'); if (L !== 'en') L = 'ja'
+  const U = () => D.UI[L]
+  const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k])
+  const fast = () => !!window.__igFast
+  const T = () => fast() ? 0.02 : 1
+  const P = Object.fromEntries(D.PEOPLE.map(x => [x.id, x]))
+  const R = Object.fromEntries(D.RARS.map(x => [x.k, x]))
+  const pick = a => a[Math.floor(Math.random() * a.length)]
+  const nm = x => L === 'ja' ? x.ja : x.en
+  const rk = k => L === 'ja' ? R[k].ja : R[k].en
+  const img = id => `img/${id}.webp`
+  if (/Twitter/i.test(navigator.userAgent) || Q.get('inapp') === 'x') document.documentElement.style.setProperty('--inapp-bot', '52px')
+
+  // ---- 音 ----
+  Snd.muted = !!save.mute
+  Snd.def({
+    coin: 'snd/coin.mp3', peel: ['snd/peel1.mp3', 'snd/peel2.mp3'], card: ['snd/card-slide-1.mp3', 'snd/card-slide-2.mp3'], open: 'snd/cards-pack-open-1.mp3', place: 'snd/card-place-1.mp3',
+    bell: 'snd/bell_02.mp3', chime: ['snd/bell_ding1.mp3', 'snd/bell_ding3.mp3'], j0: 'snd/jingles_SAX00.mp3', j3: 'snd/jingles_SAX03.mp3', jp: 'snd/jingles_PIZZA07.mp3', furin: 'snd/furin.mp3',
+  })
+  const played = {}
+  function sfx(n, o) { played[n] = (played[n] || 0) + 1; try { return Snd.play(n, o) } catch (e) { return null } }
+  function ring(n, vol) { for (let i = 0; i < n; i++) sfx('bell', { delay: i * 0.09 + Math.random() * 0.025, vol: vol || 0.55, rate: 0.96 + Math.random() * 0.1 }) }
+  const ambOn = () => { try { Snd.init(); Snd.loop('amb', 'snd/street.mp3', 0.16, 0.8) } catch (e) {} }
+  function muteIco() { $('#bMute').style.opacity = Snd.muted ? 0.45 : 1; $('#bMute').setAttribute('aria-pressed', Snd.muted ? 'true' : 'false') }
+  $('#bMute').onclick = () => { Snd.init(); Snd.setMute(!Snd.muted); save.mute = Snd.muted; store(); muteIco() }
+  muteIco()
+
+  // ---- 言語・画面 ----
+  function applyLang() {
+    const u = U(); document.documentElement.lang = L; $('#bLang').textContent = L === 'ja' ? 'EN' : 'JA'
+    $('#tSeries').textContent = u.series; $('#t1').textContent = u.t1; $('#t2').textContent = u.t2; $('#tSub').textContent = u.sub
+    $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#tNote').textContent = u.note
+    $('#bdS').textContent = L === 'ja' ? '1回 10円' : '10 yen a slip'; $('#bdT').textContent = L === 'ja' ? '一般人 当てくじ' : 'Random Folks Lottery'
+    $('#shop').dataset.who = u.shop; $('#peelT').textContent = u.peel; $('#flapT').textContent = L === 'ja' ? 'くじ' : 'SLIP'
+    $('#bAgain').textContent = u.again; $('#bZukan2').textContent = u.zukan; $('#bOther').textContent = u.other
+    $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#loadT').textContent = u.load
+    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note
+    $('#howBody').innerHTML = ''; for (const s of u.how) { const li = document.createElement('li'); li.textContent = s; $('#howBody').appendChild(li) }
+    document.title = L === 'ja' ? '一般人ガチャ | 駄菓子屋の当てくじで、そのへんの人を集める' : 'Random Folks Gacha'
+    placeTitle()
+  }
+  $('#bLang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; save.lang = L; store(); applyLang(); if (!$('#vZukan').hidden) renderZukan(); if (!$('#vEnd').hidden) renderEnd() }
+  function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; if (v === 'vTitle') placeTitle() }
+  function say(k) { const s = $('#shop'); s.textContent = pick(D.SHOP[L][k]) }
+
+  // スタート画面の3枚は、題名の字の下端からボタンの上端までに収める
+  const FAN = ['c01', 'c21', 'c12']
+  document.querySelectorAll('#fan i').forEach((e, i) => { e.style.backgroundImage = `url(${img(FAN[i])})` })
+  function placeTitle() {
+    if ($('#vTitle').hidden) return
+    requestAnimationFrame(() => {
+      const h = $('.tsign').getBoundingClientRect(), b = $('.tBottom').getBoundingClientRect()
+      const top = h.bottom + 14, H = Math.max(80, (b.top - 14 - top) * 0.88) // 傾けた角が下にはみ出す分を空ける
+      const f = $('#fan'); f.style.setProperty('--fanTop', top + 'px'); f.style.setProperty('--fanH', H + 'px')
+    })
+  }
+  addEventListener('resize', placeTitle); if (window.visualViewport) visualViewport.addEventListener('resize', placeTitle)
+
+  // ---- 遊ぶ ----
+  let st = null, busy = false, cur = null, hinted = false
+  const COLS = ['#f4a6b8', '#f9d56e', '#9fd8a8', '#9cc8f0', '#d9b3f0']
+  function coins() {
+    const c = $('#coins'); c.innerHTML = ''
+    for (let i = 0; i < D.COINS; i++) { const e = document.createElement('i'); if (i >= st.coins) e.className = 'used'; c.appendChild(e) }
+  }
+  function renderBoard() {
+    const b = $('#slips'); b.innerHTML = ''
+    st.board.forEach((s, i) => {
+      const e = document.createElement('button'); e.type = 'button'; e.className = 'slip' + (s.used ? ' used' : ''); e.style.setProperty('--sc', COLS[(i * 7 + 3) % COLS.length]); e.dataset.i = i
+      e.setAttribute('aria-label', U().pick); e.onclick = () => takeSlip(i); b.appendChild(e)
+    })
+  }
+  function placeFinger() {
+    const f = $('#finger'); if (hinted) { f.hidden = true; return }
+    const s = document.querySelector('.slip:not(.used)'); if (!s) return
+    const r = s.getBoundingClientRect(), w = $('#boardWrap').getBoundingClientRect()
+    f.style.left = (r.left - w.left + r.width * 0.45) + 'px'; f.style.top = (r.top - w.top + r.height * 0.4) + 'px'; f.hidden = false
+  }
+  function start() {
+    ambOn(); sfx('coin', { vol: 0.7 })
+    st = G.newRound(Number(Q.get('seed')) || (Date.now() % 1e9)); busy = false
+    show('vPlay'); coins(); renderBoard(); say('hi'); requestAnimationFrame(placeFinger)
+  }
+  function takeSlip(i) {
+    if (busy || !st || st.coins <= 0 || st.board[i].used) return
+    Snd.init(); busy = true; hinted = true; $('#finger').hidden = true
+    const p = G.draw(st, i); cur = { p, i }
+    sfx('coin', { vol: 0.8 }); coins(); renderBoard()
+    const fl = $('#flap'); fl.style.transition = 'none'; fl.style.transform = 'rotateX(0deg)'; fl.style.opacity = 1; fl.style.setProperty('--sc', COLS[(i * 7 + 3) % COLS.length])
+    $('#bigSlip').style.setProperty('--sc', COLS[(i * 7 + 3) % COLS.length])
+    const r = $('#peelRk'); r.textContent = rk(p.k); r.className = p.k === 's' ? 's' : ''
+    $('#peelHint').hidden = false; $('#peelOv').hidden = false; peeled = false
+  }
+  // 指で上にめくる（引いた分だけめくれる・半分を超えたら離してもめくれる）。タップでもめくれる
+  let peeled = false, drag = null
+  const ov = $('#peelOv')
+  ov.addEventListener('pointerdown', e => { if (peeled) return; drag = { y: e.clientY, t: performance.now(), p: 0 }; try { ov.setPointerCapture(e.pointerId) } catch (er) {} })
+  ov.addEventListener('pointermove', e => {
+    if (!drag || peeled) return
+    const h = $('#bigSlip').getBoundingClientRect().height, p = Math.max(0, Math.min(1, (drag.y - e.clientY) / (h * 0.7)))
+    drag.p = p; const fl = $('#flap'); fl.style.transition = 'none'; fl.style.transform = `rotateX(${p * 120}deg)`
+    if (p > 0.15 && !drag.snd) { drag.snd = 1; sfx('peel', { vol: 0.6 }) }
+  })
+  const up = () => {
+    if (!drag || peeled) return
+    const d = drag; drag = null
+    if (d.p > 0.35 || (d.p < 0.05 && performance.now() - d.t < 400)) return peel(!d.snd)
+    const fl = $('#flap'); fl.style.transition = 'transform .25s'; fl.style.transform = 'rotateX(0deg)'
+  }
+  ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', up)
+  function peel(snd) {
+    if (peeled) return; peeled = true
+    if (snd) sfx('peel', { vol: 0.6 })
+    const fl = $('#flap'); fl.style.transition = `transform ${0.35 * T()}s ease-in, opacity ${0.35 * T()}s`; fl.style.transform = 'rotateX(175deg)'; fl.style.opacity = 0
+    $('#peelHint').hidden = true
+    setTimeout(() => { $('#peelOv').hidden = true; reveal(cur.p) }, 750 * T())
+  }
+  // 等級ごとの出方: 3等は静か・2等は光る・1等は光ってベル・特賞は大当たり（ベル・紙吹雪・「特賞」）
+  function reveal(p) {
+    const isNew = G.add(save.own, p); store(); say(p.k)
+    if (p.k === 's') return atari(() => showCard(p, isNew))
+    if (p.k === 'a') { flash(); ring(6, 0.6); sfx('chime', { vol: 0.5, delay: 0.2 }); sfx('j3', { vol: 0.45, delay: 0.35 }) }
+    else if (p.k === 'b') { sfx('open', { vol: 0.8 }); sfx('chime', { vol: 0.4, delay: 0.1 }) }
+    else sfx('card', { vol: 0.8 })
+    showCard(p, isNew)
+  }
+  function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go') }
+  function atari(then) {
+    const a = $('#atari'), k = $('#kami')
+    $('#atariT').textContent = rk('s'); k.innerHTML = ''
+    const cols = ['#c8281e', '#fff', '#f3c74a', '#e85a6b', '#9cc8f0']
+    for (let i = 0; i < 50; i++) { const e = document.createElement('i'); e.style.left = (Math.random() * 100).toFixed(1) + '%'; e.style.background = cols[i % cols.length]; e.style.setProperty('--d', (1.2 + Math.random() * 1).toFixed(2) + 's'); e.style.setProperty('--w', (Math.random() * 1.6 - 0.8).toFixed(2)); e.style.animationDelay = (Math.random() * 0.4).toFixed(2) + 's'; k.appendChild(e) }
+    a.hidden = false; a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); flash()
+    ring(14, 0.7); sfx('jp', { vol: 0.55, delay: 0.3 })
+    setTimeout(() => { a.hidden = true; then() }, 1500 * T())
+  }
+  let viewOnly = false
+  function cardEl(p, isNew) {
+    const x = P[p.id], el = document.createElement('div'); el.className = 'card ' + p.k
+    el.innerHTML = '<div class="ph"><span class="rk"></span></div><h3></h3><p></p>'
+    el.querySelector('.ph').style.backgroundImage = `url(${img(x.id)})`
+    el.querySelector('.rk').textContent = rk(p.k); el.querySelector('h3').textContent = nm(x); el.querySelector('p').textContent = L === 'ja' ? x.d : x.de
+    if (isNew) { const n = document.createElement('span'); n.className = 'nw'; n.textContent = U().newTag; el.querySelector('.ph').appendChild(n) }
+    return el
+  }
+  function showCard(p, isNew, view) {
+    viewOnly = !!view
+    const o = $('#cardOv'); o.className = p.k; $('#cardBox').innerHTML = ''; $('#cardBox').appendChild(cardEl(p, isNew))
+    $('#bNext').textContent = view ? U().close : st && st.coins > 0 ? U().next : U().toEnd
+    o.hidden = false
+  }
+  $('#bNext').onclick = () => {
+    $('#cardOv').hidden = true; sfx('place', { vol: 0.4 })
+    if (viewOnly) return
+    busy = false
+    if (st.coins <= 0) { say('out'); setTimeout(endSeq, 700 * T()) } else say('hi')
+  }
+
+  // ---- 結果 ----
+  function endSeq() { show('vEnd'); renderEnd(); sfx('j0', { vol: 0.4 }) }
+  function renderEnd() {
+    if (!st) return
+    const u = U(), b = G.bestOf(st.got)
+    $('#eT').textContent = u.endTitle
+    const nNew = new Set(st.got.map(g => g.id)).size
+    $('#eSum').textContent = L === 'ja' ? `${st.got.length}枚めくって、${nNew}人に会った。` : `${st.got.length} slips, ${nNew} different folks.`
+    const be = $('#best'); be.innerHTML = ''
+    if (b) {
+      const x = P[b.id], ph = document.createElement('div'); ph.className = 'ph'; ph.style.backgroundImage = `url(${img(x.id)})`
+      const tx = document.createElement('div'); tx.className = 'tx'; tx.innerHTML = '<s></s><b></b><span></span>'
+      const s = tx.querySelector('s'); s.textContent = rk(b.k); s.className = 'rkc-' + b.k
+      tx.querySelector('b').textContent = nm(x); tx.querySelector('span').textContent = L === 'ja' ? x.d : x.de
+      be.append(ph, tx)
+    }
+    const th = $('#thumbs'); th.innerHTML = ''
+    for (const g of st.got) { const i = document.createElement('i'); i.style.backgroundImage = `url(${img(g.id)})`; const t = document.createElement('b'); t.textContent = rk(g.k); t.className = 'rkc-' + g.k; i.appendChild(t); th.appendChild(i) }
+  }
+  $('#bPost').onclick = () => {
+    const b = st && G.bestOf(st.got), u = U()
+    const t = b ? fill(u.share, { r: rk(b.k), n: nm(P[b.id]) }) : u.shareNone
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://tom3games.github.io/ippanjin-gacha/'), '_blank', 'noopener')
+  }
+
+  // ---- 図鑑 ----
+  let zFrom = 'vTitle'
+  function renderZukan() {
+    const g = $('#zGrid'); g.innerHTML = ''
+    for (const x of D.PEOPLE) {
+      const n = save.own[x.id] || 0, c = document.createElement('button'); c.type = 'button'; c.className = 'zc' + (n ? '' : ' no')
+      const s = document.createElement('s'); s.textContent = rk(x.r); s.className = n ? 'rkc-' + x.r : ''; c.appendChild(s)
+      if (n) { c.style.backgroundImage = `url(${img(x.id)})`; const e = document.createElement('em'); e.textContent = '×' + n; c.appendChild(e); c.setAttribute('aria-label', nm(x)); c.onclick = () => showCard({ id: x.id, k: x.r }, false, true) }
+      else c.setAttribute('aria-label', U().locked)
+      g.appendChild(c)
+    }
+    $('#zCount').textContent = fill(U().got, { a: D.PEOPLE.length, b: D.PEOPLE.filter(x => save.own[x.id]).length })
+  }
+  $('#bZukan').onclick = () => { zFrom = 'vTitle'; sfx('place', { vol: 0.5 }); show('vZukan'); renderZukan() }
+  $('#bZukan2').onclick = () => { zFrom = 'vEnd'; sfx('place', { vol: 0.5 }); show('vZukan'); renderZukan() }
+  $('#bZBack').onclick = () => show(zFrom)
+
+  $('#bStart').onclick = start
+  $('#bAgain').onclick = start
+  $('#bHow').onclick = () => { $('#how').hidden = false }
+  $('#howBtn').onclick = () => { $('#how').hidden = true }
+  // 風鈴はときどき
+  setInterval(() => { if (Snd.ctx && !Snd.muted && !document.hidden && Math.random() < 0.35) sfx('furin', { vol: 0.18 }) }, 9000)
+
+  // 検証用の窓口
+  window.ig = {
+    get st() { return st }, get own() { return save.own }, get busy() { return busy }, D, G, played,
+    fast(on) { window.__igFast = !!on },
+    slipXY(i) { const e = document.querySelectorAll('.slip')[i]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
+    peelXY() { const r = $('#bigSlip').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.75, h: r.height } },
+    reset() { save.own = {}; store() },
+  }
+
+  applyLang(); show('vTitle')
+  // 読み込み: 背景と表紙の3枚が揃ったら消す（遅い回線でも12秒で消す）
+  const hide = () => { const l = $('#loading'); if (!l || l.dataset.off) return; l.dataset.off = 1; l.style.opacity = 0; setTimeout(() => { l.style.display = 'none' }, 360); placeTitle(); window.__igReady = true }
+  const need = ['img/bg.webp', ...FAN.map(img)]; let done = 0
+  for (const s of need) { const im = new Image(); im.onload = im.onerror = () => { done++; $('#loadBar i').style.width = (done / need.length * 100) + '%'; if (done === need.length) (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(hide) }; im.src = s }
+  setTimeout(hide, 12000)
+  // 残りの写真は裏で読む
+  setTimeout(() => { for (const x of D.PEOPLE) { const im = new Image(); im.src = img(x.id) } }, 1500)
+})()

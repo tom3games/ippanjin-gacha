@@ -166,7 +166,7 @@ window.__jsUp = true
   }
 
   // ---- 結果 ----
-  function endSeq() { show('vEnd'); renderEnd(); sfx('j0', { vol: 0.4 }) }
+  function endSeq() { show('vEnd'); renderEnd(); prepShare(); sfx('j0', { vol: 0.4 }) }
   function renderEnd() {
     if (!st) return
     const u = U(), b = G.bestOf(st.got)
@@ -184,11 +184,49 @@ window.__jsUp = true
     const th = $('#thumbs'); th.innerHTML = ''
     for (const g of st.got) { const i = document.createElement('i'); i.style.backgroundImage = `url(${img(g.id)})`; const t = document.createElement('b'); t.textContent = rk(g.k); t.className = 'rkc-' + g.k; i.appendChild(t); th.appendChild(i) }
   }
-  $('#bPost').onclick = () => {
-    const b = st && G.bestOf(st.got), u = U()
-    const t = b ? fill(u.share, { r: rk(b.k), n: nm(P[b.id]) }) : u.shareNone
-    window.open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://tom3games.github.io/ippanjin-gacha/'), '_blank', 'noopener')
+  // 「本日の当たり」を1枚の画像にする（1080x1350）。押した瞬間に共有画面を開けるよう、結果を出した時に先に作っておく（iPhone は押した直後でないと共有できない）
+  const SITE = 'https://tom3games.com/play/ippanjin-gacha/'
+  let shareBlob = null, shareP = null
+  const RKC = { c: '#6b5a4a', b: '#2f6fb0', a: '#b8860b', s: '#c8281e' }
+  const loadImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
+  function cover(ctx, im, x, y, w, h, fy) { if (!im) { ctx.fillStyle = '#ccc'; ctx.fillRect(x, y, w, h); return } const r = Math.max(w / im.width, h / im.height), sw = w / r, sh = h / r; ctx.drawImage(im, (im.width - sw) / 2, Math.max(0, (im.height - sh) * (fy == null ? 0.3 : fy)), sw, sh, x, y, w, h) }
+  function wrap(ctx, t, x, y, maxW, lh, maxL) { const out = []; let line = ''; const parts = L === 'en' ? t.split(/(?<= )/) : [...t]; for (const ch of parts) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line.trimEnd()); line = ch.trimStart() } else line += ch } if (line) out.push(line); out.slice(0, maxL).forEach((l, i) => ctx.fillText(i === maxL - 1 && out.length > maxL ? l.slice(0, -1) + '…' : l, x, y + i * lh)); return Math.min(out.length, maxL) }
+  async function makeShare() {
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')
+    try { await Promise.all(['900 40px "Zen Kaku Gothic New"', '400 40px "Zen Antique"'].map(f => document.fonts.load(f))) } catch (e) {}
+    const b = G.bestOf(st.got), ims = await Promise.all([loadImg('img/bg.webp'), ...st.got.map(g => loadImg(img(g.id)))])
+    cover(c, ims[0], 0, 0, W, H, 0.4); c.fillStyle = 'rgba(30,16,6,.55)'; c.fillRect(0, 0, W, H)
+    // 台紙の黄色い頭
+    c.save(); c.translate(W / 2, 112); c.rotate(-0.015); c.fillStyle = '#f7e27a'; c.fillRect(-470, -78, 940, 156); c.strokeStyle = '#c8281e'; c.lineWidth = 8; c.strokeRect(-470, -78, 940, 156)
+    c.fillStyle = '#c8281e'; c.font = '400 92px "Zen Antique"'; c.textAlign = 'center'; c.textBaseline = 'middle'
+    const t1 = U().t1 + (L === 'en' ? ' ' : ''), t2 = U().t2; const w1 = c.measureText(t1).width, w2 = c.measureText(t2).width; c.textAlign = 'left'; c.fillText(t1, -(w1 + w2) / 2, 2); c.fillStyle = '#2b1d12'; c.fillText(t2, -(w1 + w2) / 2 + w1, 2); c.restore()
+    // 一番の当たり
+    const x = P[b.id], px = 60, py = 236, pw = 400, ph = 534
+    c.fillStyle = '#fffdf5'; c.fillRect(px - 10, py - 10, W - 2 * px + 20, ph + 20)
+    cover(c, ims[1 + st.got.indexOf(b)], px, py, pw, ph)
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'
+    c.font = '400 50px "Zen Antique"'; const bw = c.measureText(rk(b.k)).width + 32; c.fillStyle = RKC[b.k]; c.fillRect(px + pw + 30, py + 30, bw, 68); c.fillStyle = '#fff'; c.fillText(rk(b.k), px + pw + 46, py + 82)
+    c.fillStyle = '#6b5040'; c.font = '900 28px "Zen Kaku Gothic New"'; c.fillText(U().endTitle, px + pw + 30, py + 24)
+    c.fillStyle = '#2b1d12'; c.font = '900 46px "Zen Kaku Gothic New"'; const nl = wrap(c, nm(x), px + pw + 30, py + 170, W - px - pw - 90, 56, 3)
+    c.fillStyle = '#4a3626'; c.font = '700 32px "Zen Kaku Gothic New"'; wrap(c, L === 'ja' ? x.d : x.de, px + pw + 30, py + 170 + nl * 56 + 20, W - px - pw - 90, 46, 6)
+    // 10枚
+    const gw = 180, gh = 226, gx = (W - gw * 5 - 24 * 4) / 2, gy = 816
+    st.got.forEach((g, i) => { const X = gx + (i % 5) * (gw + 24), Y = gy + Math.floor(i / 5) * (gh + 20); c.fillStyle = '#fff'; c.fillRect(X - 5, Y - 5, gw + 10, gh + 10); cover(c, ims[1 + i], X, Y, gw, gh); c.font = '400 26px "Zen Antique"'; const tw = c.measureText(rk(g.k)).width + 16; c.fillStyle = RKC[g.k]; c.fillRect(X, Y + gh - 38, tw, 38); c.fillStyle = '#fff'; c.fillText(rk(g.k), X + 8, Y + gh - 10) })
+    c.fillStyle = '#f6ecd2'; c.font = '700 26px "Zen Kaku Gothic New"'; c.textAlign = 'center'; c.fillText('tom3games.com/play/ippanjin-gacha', W / 2, H - 26)
+    return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.9))
   }
+  function prepShare() { shareBlob = null; const run = st; shareP = makeShare().then(bl => { if (st === run) shareBlob = bl; return bl }).catch(() => null) }
+  function shareText() { const b = st && G.bestOf(st.got), u = U(); return b ? fill(u.share, { r: rk(b.k), n: nm(P[b.id]) }) : u.shareNone }
+  function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => { e.hidden = true }, 3200) }
+  $('#bPost').onclick = async () => {
+    const text = shareText(), blob = shareBlob || await shareP
+    if (blob) {
+      try { const f = new File([blob], 'ippanjin-gacha.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: text + ' ' + SITE }); return } } catch (e) { if (e && e.name === 'AbortError') return }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ippanjin-gacha.jpg'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); toast(U().saved)
+    }
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SITE), '_blank', 'noopener')
+  }
+  window.__igShare = () => shareP
 
   // ---- 図鑑 ----
   let zFrom = 'vTitle'

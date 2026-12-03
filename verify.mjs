@@ -118,9 +118,13 @@ await t('最後まで引くと結果（本日の当たり・一番の当たり�
   const r = await p.evaluate(() => ({ th: document.querySelectorAll('#thumbs i').length, best: document.querySelector('#best b')?.textContent, btn: ['#bAgain', '#bPost', '#bOther', '#bZukan2'].map(s => !!document.querySelector(s).offsetParent) }))
   expect(r.th === 10 && r.best && r.btn.every(Boolean), JSON.stringify(r))
 })
+await t('結果の画像（1080x1350 の JPEG）が結果画面を出した時にできている', async () => {
+  const r = await p.evaluate(async () => { const bl = await window.__igShare(); const bm = await createImageBitmap(bl); return { type: bl.type, size: bl.size, w: bm.width, h: bm.height } })
+  expect(r.type === 'image/jpeg' && r.size > 100000 && r.size < 1500000 && r.w === 1080 && r.h === 1350, JSON.stringify(r)); return r
+})
 await t('共有の文に一番の当たり（架空の人）の名前と等級', async () => {
-  const r = await p.evaluate(() => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPost').click(); window.open = o; return got[0] })
-  expect(/一般人ガチャで(3等|2等|1等|特賞)の「.+」を引いた。/.test(r) && /ippanjin-gacha/.test(r), r)
+  const r = await p.evaluate(async () => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPost').click(); await new Promise(r => setTimeout(r, 300)); window.open = o; return got[0] })
+  expect(/一般人ガチャで(3等|2等|1等|特賞)の「.+」を引いた。/.test(r) && /tom3games\.com\/play\/ippanjin-gacha/.test(r), r)
 })
 await t('図鑑: 引いた人は写真と回数・まだの人は ？・重ならない', async () => {
   await p.click('#bZukan2'); await p.waitForTimeout(300); await p.screenshot({ path: ROOT + '/shots/v-zukan.png' })

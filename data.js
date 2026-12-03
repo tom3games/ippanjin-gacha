@@ -74,14 +74,14 @@
       how: ['10円玉が10枚。1枚で、台紙のくじを1枚引ける', '引いたくじは、指で上にめくる', '出てくるのは、そのへんにいそうな50人。3等・2等・1等・特賞', '図鑑はこの端末に残る'],
       note: '登場する人物とお店は、すべて画像生成で作った架空の物です。', shop: '駄菓子屋のおばちゃん', pick: 'くじを1枚えらぶ', peel: '上にめくる', next: '次のくじ', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の当たり', again: 'もう一回', other: '他のバカゲーも遊ぶ', got: '{a}人中 {b}人', locked: '？', back: '戻る',
-      share: '一般人ガチャで{r}の「{n}」を引いた。', shareNone: '一般人ガチャを引いた。',
+      share: '一般人ガチャで{r}の「{n}」を引いた。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
     },
     en: {
       t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop lottery', sub: 'Peel a lottery slip and meet someone you have definitely seen before.', start: 'Draw', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Setting out the slips',
       how: ['You have ten 10-yen coins. One coin draws one slip from the board', 'Peel the slip upward with your finger', 'Out comes one of 50 folks you have seen around. 3rd, 2nd, 1st or Grand prize', 'Your album stays on this device'],
       note: 'Everyone and the shop are fictional, made with image generation.', shop: 'Candy shop lady', pick: 'Pick a slip', peel: 'Peel it up', next: 'Next slip', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s prizes', again: 'Play again', other: 'More silly games', got: '{b} of {a}', locked: '?', back: 'Back',
-      share: 'I pulled "{n}" ({r}) in Random Folks Gacha.', shareNone: 'I played Random Folks Gacha.',
+      share: 'I pulled "{n}" ({r}) in Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',
     },
   }
   root.IG_DATA = { RARS, PEOPLE, SHOP, UI, COINS: 10, SLIPS: 30 }

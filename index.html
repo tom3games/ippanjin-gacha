@@ -2,19 +2,20 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script id="ghMove">if(location.hostname==='tom3games.github.io'){location.replace('https://tom3games.com/play/ippanjin-gacha/'+location.search+location.hash)}</script>
+<link rel="canonical" href="https://tom3games.com/play/ippanjin-gacha/">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>一般人ガチャ | 駄菓子屋の当てくじで、そのへんの人を集める</title>
 <meta name="description" content="駄菓子屋の当てくじをめくると、そのへんにいそうな人が出てくるガチャ。早弁が遅すぎる田中くん、家族のために働くスーパーマン。3等から特賞まで50人。無料・スマホのブラウザで遊べる。">
-<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="一般人ガチャ">
 <meta property="og:description" content="駄菓子屋の当てくじをめくると、そのへんの人が出てくる。">
-<meta property="og:image" content="https://tom3games.github.io/ippanjin-gacha/og.png?v=1">
-<meta property="og:url" content="https://tom3games.github.io/ippanjin-gacha/">
+<meta property="og:image" content="https://tom3games.com/play/ippanjin-gacha/og.png?v=2">
+<meta property="og:url" content="https://tom3games.com/play/ippanjin-gacha/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="一般人ガチャ">
 <meta name="twitter:description" content="駄菓子屋の当てくじをめくると、そのへんの人が出てくる。">
-<meta name="twitter:image" content="https://tom3games.github.io/ippanjin-gacha/og.png?v=1">
+<meta name="twitter:image" content="https://tom3games.com/play/ippanjin-gacha/og.png?v=2">
 <meta name="theme-color" content="#3b2414">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -40,6 +41,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none
 .tsign h1{font-family:'Zen Antique',serif;font-weight:400;color:var(--red);font-size:clamp(36px,11.5vw,56px);white-space:nowrap;line-height:1.05;margin-top:4px;letter-spacing:.02em}
 .tsign h1 em{font-style:normal;color:var(--ink)}
 .tsign p{font-weight:700;font-size:min(13.5px,3.4vw);color:var(--ink);margin-top:4px}
+html[lang=en] .tsign h1 em::before{content:' '}
 html[lang=en] .tsign h1{font-size:clamp(28px,8.6vw,42px)}
 #fan{position:absolute;z-index:1;left:50%;width:0;top:var(--fanTop,40%);height:var(--fanH,30%)}
 #fan i{position:absolute;bottom:0;height:min(100%,280px);aspect-ratio:3/4;left:0;background:#ddd center/cover;border:5px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,.4);transform-origin:50% 100%}
@@ -170,6 +172,7 @@ html[lang=en] .zc.no::after{content:'?'}
 #loading .coin{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0b98a,#b8693a 60%,#7a3f1c);box-shadow:inset 0 0 0 3px #8a4a24;animation:flip 1s linear infinite}
 @keyframes flip{to{transform:rotateY(360deg)}}
 #loadBar{width:160px;height:4px;background:rgba(255,255,255,.2)}#loadBar i{display:block;height:100%;width:0;background:#f7e27a;transition:width .2s}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 96px);transform:translateX(-50%);z-index:80;background:rgba(20,10,4,.9);color:#fff;font-weight:700;font-size:13px;padding:10px 14px;border-radius:4px;max-width:90%;text-align:center}
 #boot-err{position:fixed;inset:auto 8px 8px;z-index:99;background:#fff;color:#900;font:12px monospace;white-space:pre-wrap;padding:8px;border:2px solid #900}
 @media (prefers-reduced-motion:reduce){#atari.go #kami i{animation-duration:.01s}}
 </style>
@@ -208,7 +211,7 @@ html[lang=en] .zc.no::after{content:'?'}
 
 <div id="peelOv" hidden><div id="bigSlip"><div class="in"><b id="peelRk"></b></div><div class="flap" id="flap"><span id="flapT">くじ</span></div></div><div id="peelHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg><span id="peelT"></span></div></div>
 <div id="cardOv" hidden><div id="rays"></div><div id="cardBox"></div><button id="bNext" type="button"></button></div>
-<div id="flash"></div><div id="atari" hidden><div id="kami"></div><div id="atariT"></div></div>
+<div id="toast" hidden></div><div id="flash"></div><div id="atari" hidden><div id="kami"></div><div id="atariT"></div></div>
 <div class="ovl" id="how" hidden><div class="howBox"><h2 id="howT"></h2><ol id="howBody"></ol><small id="howNote"></small><small id="credits">音: Kenney・PWL・rubberduck・Vinrax・StarNinjas（CC0）、Wikimedia Commons（Public domain）</small><button id="howBtn" type="button"></button></div></div>
 
 <script>
@@ -233,9 +236,10 @@ html[lang=en] .zc.no::after{content:'?'}
   },8000);
 })();
 </script>
-<script src="sfx.js?v=1"></script>
-<script src="data.js?v=1"></script>
-<script src="core.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="sfx.js?v=2"></script>
+<script src="data.js?v=2"></script>
+<script src="core.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="support.js?v=2" data-ja="駄菓子" data-en="a candy" data-ko="과자"></script>
 </body>
 </html>

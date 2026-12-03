@@ -90,14 +90,14 @@
       how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな64人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
       note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', req: '追加依頼はDMで（@ktomo_dev）', post: 'Xでポスト', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう一回', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の当たり', again: 'もう一回', other: '他のバカゲーも遊ぶ', got: '{a}人中 {b}人', locked: '？', back: '戻る',
-      share: '一般人ガチャで{r}の「{n}」が出た。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
+      share: '一般人ガチャで{r}の「{n}」が出た。 #一般人ガチャ', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。 #一般人ガチャ',
     },
     en: {
       t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop capsule machine', sub: 'Turn the handle and out comes someone you have definitely seen before.', start: 'Turn', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Filling the capsules',
       how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 64 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
       note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', req: 'Requests for new folks: DM @ktomo_dev', post: 'Post on X', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s prizes', again: 'Play again', other: 'More silly games', got: '{b} of {a}', locked: '?', back: 'Back',
-      share: 'I got "{n}" ({r}) from Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',
+      share: 'I got "{n}" ({r}) from Random Folks Gacha. #一般人ガチャ', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha. #一般人ガチャ',
     },
   }
   root.IG_DATA = { RARS, PEOPLE, SHOP, UI, COINS: 10 }

@@ -21,8 +21,9 @@ for (const [name, bt, opts] of [['chromium', chromium, {}], ['webkit', webkit, {
   for (let k = 0; k < 60; k++) {
     if (await p.isVisible('#vEnd')) break
     if (await p.isVisible('#cardOv')) { await p.click('#bNext'); continue }
-    if (await p.isVisible('#peelOv')) { const q = await p.evaluate(() => ig.peelXY()); await p.mouse.click(q.x, q.y); await p.waitForTimeout(150); continue }
-    const s = await p.evaluate(() => ig.slipXY(ig.st.board.findIndex(s => !s.used))); await p.mouse.click(s.x, s.y); await p.waitForTimeout(150)
+    if (await p.isVisible('#capOv')) { const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForTimeout(150); continue }
+    const c = await p.evaluate(() => ig.capXY()); if (c) { await p.mouse.click(c.x, c.y); await p.waitForTimeout(150); continue }
+    const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y); await p.waitForTimeout(200)
   }
   const end = await p.evaluate(() => ({ end: !document.querySelector('#vEnd').hidden, got: ig.st.got.length, imgs: [...document.querySelectorAll('#thumbs i')].length, mute: window.__muteOk && window.__muteOk() }))
   out.push(name + ' ' + JSON.stringify(end))

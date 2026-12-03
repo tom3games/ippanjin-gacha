@@ -1,7 +1,7 @@
 # 素材
 
 ## 絵
-- 人物と駄菓子屋の写真はすべて画像生成で作った架空の物です。実在の人物・お店ではありません。
+- 人物と駄菓子屋の写真はすべて架空の物です。実在の人物・お店ではありません。
 
 ## 音（すべて CC0 か Public domain）
 - snd/card-slide-1.mp3, card-slide-2.mp3, cards-pack-open-1.mp3, card-place-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0

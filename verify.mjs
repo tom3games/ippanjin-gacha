@@ -108,6 +108,21 @@ await t('カプセルを開けるまでハンドルは回らない', async () =>
   const r = await p.evaluate(() => ({ coins: ig.st.coins })); expect(r.coins === 8, JSON.stringify(r))
   const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await p.click('#bNext')
 })
+await t('遊んでいる途中で「戻る」でタイトルへ戻れる（回している途中・カプセルが出たまま・カードを見ている時）', async () => {
+  const r = []
+  for (const when of ['turning', 'capsule', 'card']) {
+    await p.click('#bHome').catch(() => {}); await p.click('#bStart'); await p.waitForTimeout(200)
+    const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y)
+    if (when !== 'turning') { await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }) }
+    if (when === 'card') { const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }) }
+    const vis = await p.isVisible('#bHome'); await p.click('#bHome'); await p.waitForTimeout(1500)
+    r.push(await p.evaluate(w => ({ w, title: !document.querySelector('#vTitle').hidden, ov: ['#capOv', '#cardOv', '#atari'].some(s => !document.querySelector(s).hidden), home: !document.querySelector('#bHome').hidden }), when))
+    r[r.length - 1].vis = vis
+  }
+  await p.click('#bStart'); await p.waitForTimeout(1200)
+  const after = await p.evaluate(() => ({ coins: ig.st.coins, cap: !!ig.capXY(), card: !document.querySelector('#cardOv').hidden }))
+  expect(r.every(x => x.vis && x.title && !x.ov && !x.home) && after.coins === 10 && !after.cap && !after.card, JSON.stringify({ r, after })); return after
+})
 await t('等級ごとの出方: シークレットは金のカプセル→「シークレット！」の大当たり（紙吹雪・ベル）の後にカード', async () => {
   await p.evaluate(() => { ig.fast(true); window.__igForce = { k: 's', id: 'c43' } })
   const bell0 = await p.evaluate(() => ig.played.bell || 0)

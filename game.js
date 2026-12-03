@@ -42,14 +42,14 @@ window.__jsUp = true
     $('#mPrice').textContent = L === 'ja' ? '1回 10円' : '10 yen a turn'; $('#mName').textContent = L === 'ja' ? '一般人' : 'FOLKS'; $('#knob').setAttribute('aria-label', u.turn)
     $('#shop').dataset.who = u.shop; $('#capT').textContent = u.open
     $('#bAgain').textContent = u.again; $('#bZukan2').textContent = u.zukan; $('#bOther').textContent = u.other
-    $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#loadT').textContent = u.load
+    $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#bHome').textContent = u.back; $('#loadT').textContent = u.load
     $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note
     $('#howBody').innerHTML = ''; for (const s of u.how) { const li = document.createElement('li'); li.textContent = s; $('#howBody').appendChild(li) }
     document.title = L === 'ja' ? '一般人ガチャ | 駄菓子屋のガチャガチャで、そのへんの人を集める' : 'Random Folks Gacha'
     placeTitle()
   }
   $('#bLang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; save.lang = L; store(); applyLang(); if (!$('#vZukan').hidden) renderZukan(); if (!$('#vEnd').hidden) renderEnd() }
-  function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; if (v === 'vTitle') placeTitle() }
+  function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; $('#bHome').hidden = v !== 'vPlay'; if (v === 'vTitle') placeTitle() }
   function say(k) { const s = $('#shop'); s.textContent = pick(D.SHOP[L][k]) }
 
   // スタート画面の3枚は、題名の字の下端からボタンの上端までに収める
@@ -118,11 +118,12 @@ window.__jsUp = true
   knob.addEventListener('pointerup', knobUp); knob.addEventListener('pointercancel', knobUp)
   function autoTurn() {
     if (busy || !st || st.coins <= 0 || cur) return
+    const run = st
     busy = true; hinted = true; $('#finger').hidden = true; $('.dome').classList.add('shake')
     const left = Math.PI * 2 - ((knobA % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) || Math.PI * 2
     knob.style.transition = `transform ${0.9 * T()}s cubic-bezier(.4,.1,.4,1)`; knobA += left; knob.style.transform = `rotate(${knobA}rad)`
     for (let i = 0; i < 4; i++) sfx('rattle', { vol: 0.5, delay: i * 0.22 * T() })
-    setTimeout(() => { busy = false; dispense() }, 950 * T())
+    setTimeout(() => { if (st !== run) return; busy = false; dispense() }, 950 * T())
   }
   function dispense() {
     if (cur || !st || st.coins <= 0) return
@@ -130,7 +131,9 @@ window.__jsUp = true
     const p = G.draw(st); if (window.__igForce) { Object.assign(p, window.__igForce); window.__igForce = null }  // 検査用
     cur = { p, col: p.k === 's' ? GOLD : CAPC[Math.floor(Math.random() * CAPC.length)] }
     sfx('coin', { vol: 0.8 }); coins()
+    const run = st
     setTimeout(() => {
+      if (st !== run) return
       $('.dome').classList.remove('shake'); sfx('drop', { vol: 0.8 })
       const c = $('#outCap'); c.style.setProperty('--c', cur.col); c.hidden = false; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in')
       busy = false; say(p.k === 's' ? 'gold' : 'out1')
@@ -149,7 +152,8 @@ window.__jsUp = true
   $('#capOv').addEventListener('pointerup', () => {
     if (opened || !cur) return; opened = true
     $('#bigCap').classList.add('open'); $('#capHint').hidden = true; sfx('pop', { vol: 0.8 })
-    setTimeout(() => { $('#capOv').hidden = true; $('#outCap').hidden = true; reveal(cur.p) }, 650 * T())
+    const run = st
+    setTimeout(() => { if (st !== run || !cur) return; $('#capOv').hidden = true; $('#outCap').hidden = true; reveal(cur.p) }, 650 * T())
   })
   // 等級ごとの出方: N は静か・R は光る音・SR は光ってベル・シークレットは大当たり（ベル・紙吹雪・「シークレット！」）
   function reveal(p) {
@@ -168,7 +172,8 @@ window.__jsUp = true
     for (let i = 0; i < 50; i++) { const e = document.createElement('i'); e.style.left = (Math.random() * 100).toFixed(1) + '%'; e.style.background = cols[i % cols.length]; e.style.setProperty('--d', (1.2 + Math.random() * 1).toFixed(2) + 's'); e.style.setProperty('--w', (Math.random() * 1.6 - 0.8).toFixed(2)); e.style.animationDelay = (Math.random() * 0.4).toFixed(2) + 's'; k.appendChild(e) }
     a.hidden = false; a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); flash()
     ring(14, 0.7); sfx('jp', { vol: 0.55, delay: 0.3 })
-    setTimeout(() => { a.hidden = true; then() }, 1500 * T())
+    const run = st
+    setTimeout(() => { a.hidden = true; if (st === run) then() }, 1500 * T())
   }
   let viewOnly = false
   function cardEl(p, isNew) {
@@ -272,6 +277,13 @@ window.__jsUp = true
   $('#bZukan2').onclick = () => { zFrom = 'vEnd'; sfx('place', { vol: 0.5 }); show('vZukan'); renderZukan() }
   $('#bZBack').onclick = () => show(zFrom)
 
+  // 遊んでいる途中でタイトルへ戻る（回した後でも戻れるように・2026-12-03 本人「回した後戻られへん」）
+  $('#bHome').onclick = () => {
+    st = null; cur = null; busy = false; turn = null
+    for (const id of ['#capOv', '#cardOv', '#atari']) $(id).hidden = true
+    $('#outCap').hidden = true; $('#finger').hidden = true; $('.dome').classList.remove('shake')
+    sfx('place', { vol: 0.4 }); show('vTitle')
+  }
   $('#bStart').onclick = start
   $('#bAgain').onclick = start
   $('#bHow').onclick = () => { $('#how').hidden = false }

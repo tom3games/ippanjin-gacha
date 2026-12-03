@@ -64,6 +64,8 @@ window.__jsUp = true
     })
   }
   addEventListener('resize', placeTitle); if (window.visualViewport) visualViewport.addEventListener('resize', placeTitle)
+  // 横丁がボタンの列の下に広告を足すと列が上がるので、写真3枚を置き直す
+  if (window.ResizeObserver) new ResizeObserver(() => placeTitle()).observe($('.tBottom'))
 
   // ---- 遊ぶ（駄菓子屋のガチャガチャ）----
   let st = null, busy = false, cur = null, hinted = false

@@ -38,7 +38,7 @@ window.__jsUp = true
   function applyLang() {
     const u = U(); document.documentElement.lang = L; $('#bLang').textContent = L === 'ja' ? 'EN' : 'JA'
     $('#tSeries').textContent = u.series; $('#t1').textContent = u.t1; $('#t2').textContent = u.t2; $('#tSub').textContent = u.sub
-    $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#tNote').textContent = u.note
+    $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#tNote').textContent = u.note; $('#tReq').textContent = u.req
     $('#mPrice').textContent = L === 'ja' ? '1回 10円' : '10 yen a turn'; $('#mName').textContent = L === 'ja' ? '一般人' : 'FOLKS'; $('#knob').setAttribute('aria-label', u.turn)
     $('#shop').dataset.who = u.shop; $('#capT').textContent = u.open
     $('#bAgain').textContent = u.again; $('#bZukan2').textContent = u.zukan;
@@ -224,7 +224,8 @@ window.__jsUp = true
   const RKC = { c: '#6b5a4a', b: '#2f6fb0', a: '#b8860b', s: '#c8281e' }
   const loadImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src })
   function cover(ctx, im, x, y, w, h, fy) { if (!im) { ctx.fillStyle = '#ccc'; ctx.fillRect(x, y, w, h); return } const r = Math.max(w / im.width, h / im.height), sw = w / r, sh = h / r; ctx.drawImage(im, (im.width - sw) / 2, Math.max(0, (im.height - sh) * (fy == null ? 0.3 : fy)), sw, sh, x, y, w, h) }
-  function wrap(ctx, t, x, y, maxW, lh, maxL) { const out = []; let line = ''; const parts = L === 'en' ? t.split(/(?<= )/) : [...t]; for (const ch of parts) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line.trimEnd()); line = ch.trimStart() } else line += ch } if (line) out.push(line); out.slice(0, maxL).forEach((l, i) => ctx.fillText(i === maxL - 1 && out.length > maxL ? l.slice(0, -1) + '…' : l, x, y + i * lh)); return Math.min(out.length, maxL) }
+  // 英語は単語で折り返す。後ろを見る正規表現（後読み）は iOS 15 の Safari で構文エラーになり、ゲーム全体が起動しなかった（2026-12-03）。使わない
+  function wrap(ctx, t, x, y, maxW, lh, maxL) { const out = []; let line = ''; const parts = L === 'en' ? t.split(' ').map((w, i, a) => i < a.length - 1 ? w + ' ' : w) : [...t]; for (const ch of parts) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line.trimEnd()); line = ch.trimStart() } else line += ch } if (line) out.push(line); out.slice(0, maxL).forEach((l, i) => ctx.fillText(i === maxL - 1 && out.length > maxL ? l.slice(0, -1) + '…' : l, x, y + i * lh)); return Math.min(out.length, maxL) }
   async function makeShare() {
     const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')
     try { await Promise.all(['900 40px "Zen Kaku Gothic New"', '400 40px "Zen Antique"'].map(f => document.fonts.load(f))) } catch (e) {}

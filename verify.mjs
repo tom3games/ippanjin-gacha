@@ -64,6 +64,11 @@ async function playOut(p) {
 const browser = await chromium.launch(MUTE_LAUNCH)
 let p = await open(browser)
 await t('起動時にエラーが出ない', async () => { expect(p.errs.length === 0, p.errs.join(' | ')) })
+await t('古い iPhone（iOS 15）で起動しない書き方が無い（正規表現の後読み）', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const bad = readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f) && !/\.mjs$/.test(f)).filter(f => /\(\?<[=!]/.test(readFileSync(ROOT + '/' + f, 'utf8')))
+  expect(bad.length === 0, bad.join(','))
+})
 await t('写真が全員分ある（人50人＋背景）', async () => {
   const miss = await p.evaluate(() => ig.D.PEOPLE.map(x => x.id).concat(['bg'])) .then(ids => ids.filter(id => !existsSync(`${ROOT}/img/${id}.webp`)))
   expect(miss.length === 0, '無い: ' + miss.join(','))
@@ -76,7 +81,7 @@ await t('拡大止め・OGP 一式', async () => {
 await t('等級: 割合どおり・全員が出る・シークレットは左右差を気にするグラドルだけ・サラリーマンは「家族のために働くスーパーマン」', async () => {
   const r = await p.evaluate(() => { const st = ig.G.newRound(7), c = {}, who = {}; for (let i = 0; i < 200000; i++) { const b = ig.G.prize(st.r); c[b.k] = (c[b.k] || 0) + 1; who[b.id] = 1 } return { c, n: Object.keys(who).length, all: ig.D.PEOPLE.length, s: ig.D.PEOPLE.filter(x => x.r === 's').map(x => x.id), sato: ig.D.PEOPLE.find(x => x.id === 'c21').d } })
   const pct = k => r.c[k] / 2000
-  expect(Math.abs(pct('c') - 55) < 1 && Math.abs(pct('b') - 28) < 1 && Math.abs(pct('a') - 13) < 1 && Math.abs(pct('s') - 4) < 0.5 && r.n === r.all && r.s.join() === 'c43' && r.sato.startsWith('いつも家族のために働くスーパーマン') && r.all === 50, JSON.stringify(r))
+  expect(Math.abs(pct('c') - 56) < 1 && Math.abs(pct('b') - 29) < 1 && Math.abs(pct('a') - 14) < 1 && Math.abs(pct('s') - 1) < 0.25 && r.n === r.all && r.s.join() === 'c43' && r.sato.startsWith('いつも家族のために働くスーパーマン') && r.all === 50, JSON.stringify(r))
   return { c: Math.round(pct('c')), b: Math.round(pct('b')), a: Math.round(pct('a')), s: pct('s').toFixed(1) }
 })
 await p.screenshot({ path: ROOT + '/shots/v-title.png' })

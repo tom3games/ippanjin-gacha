@@ -3,10 +3,10 @@
 ;(function (root) {
   // ガチャの等級。p は出る割合（%）。2026-12-03 本人「ガチャじゃない。くじなんやが。変えて」で当てくじ（3等〜特賞）からガチャガチャに
   const RARS = [
-    { k: 'c', p: 55, ja: 'N', en: 'N' },
-    { k: 'b', p: 28, ja: 'R', en: 'R' },
-    { k: 'a', p: 13, ja: 'SR', en: 'SR' },
-    { k: 's', p: 4, ja: 'シークレット', en: 'Secret' },
+    { k: 'c', p: 56, ja: 'N', en: 'N' },
+    { k: 'b', p: 29, ja: 'R', en: 'R' },
+    { k: 'a', p: 14, ja: 'SR', en: 'SR' },
+    { k: 's', p: 1, ja: 'シークレット', en: 'Secret' }  // 4%→1%（2026-12-03 本人「シークレットの確率下げて」）,
   ]
   // 一般人（架空）50人。本人がくれた「キャラクター設定案50人」（2026-12-03）の名前と紹介文。写真は img/<id>.webp
   // 等級: 1〜20 は N、22〜42 は R、21（家族のために働くスーパーマン）と 44〜50（レアキャラクター）は SR、43（グラドル・前に生成した架空の人）はシークレット
@@ -72,14 +72,14 @@
     ja: {
       t1: '一般人', t2: 'ガチャ', series: '駄菓子屋のガチャガチャ', sub: 'ハンドルを回すと、そのへんの人が出てくる。', start: 'ガチャを回す', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: 'カプセルを詰めています',
       how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな50人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
-      note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう1回まわす', toEnd: '結果を見る', newTag: 'NEW',
+      note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', req: '追加依頼はDMで（@ktomo_dev）', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう1回まわす', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の当たり', again: 'もう一回', other: '他のバカゲーも遊ぶ', got: '{a}人中 {b}人', locked: '？', back: '戻る',
       share: '一般人ガチャで{r}の「{n}」が出た。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
     },
     en: {
       t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop capsule machine', sub: 'Turn the handle and out comes someone you have definitely seen before.', start: 'Turn', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Filling the capsules',
       how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 50 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
-      note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Turn again', toEnd: 'See results', newTag: 'NEW',
+      note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', req: 'Requests for new folks: DM @ktomo_dev', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Turn again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s prizes', again: 'Play again', other: 'More silly games', got: '{b} of {a}', locked: '?', back: 'Back',
       share: 'I got "{n}" ({r}) from Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',
     },

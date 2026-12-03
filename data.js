@@ -1,15 +1,15 @@
 // 一般人ガチャ: 文言とデータ。ブラウザでも node でも読める（globalThis.IG_DATA）
 // 人物は全員架空（写真は生成した物）。実在の人・お店ではない。等級は創作なので人に付けてよい（2026-12-03 本人）
 ;(function (root) {
-  // 当てくじの等級。p は出る割合（%）
+  // ガチャの等級。p は出る割合（%）。2026-12-03 本人「ガチャじゃない。くじなんやが。変えて」で当てくじ（3等〜特賞）からガチャガチャに
   const RARS = [
-    { k: 'c', p: 55, ja: '3等', en: '3rd prize' },
-    { k: 'b', p: 28, ja: '2等', en: '2nd prize' },
-    { k: 'a', p: 13, ja: '1等', en: '1st prize' },
-    { k: 's', p: 4, ja: '特賞', en: 'Grand prize' },
+    { k: 'c', p: 55, ja: 'N', en: 'N' },
+    { k: 'b', p: 28, ja: 'R', en: 'R' },
+    { k: 'a', p: 13, ja: 'SR', en: 'SR' },
+    { k: 's', p: 4, ja: 'シークレット', en: 'Secret' },
   ]
   // 一般人（架空）50人。本人がくれた「キャラクター設定案50人」（2026-12-03）の名前と紹介文。写真は img/<id>.webp
-  // 等級: 1〜20 は3等、22〜42 は2等、21（家族のために働くスーパーマン）と 44〜50（レアキャラクター）は1等、43（グラドル・前に生成した架空の人）は特賞
+  // 等級: 1〜20 は N、22〜42 は R、21（家族のために働くスーパーマン）と 44〜50（レアキャラクター）は SR、43（グラドル・前に生成した架空の人）はシークレット
   // 50 のラーメン哲学者は紹介文が途中で切れていたので、こちらで書いた
   const PEOPLE = [
     { id: 'c01', r: 'c', ja: '早弁の田中くん', en: 'Tanaka the Early Luncher', d: '早弁をするが食べるのが遅すぎて、食べ終わる頃には授業が終わっている。', de: 'Sneaks an early lunch in class, but eats so slowly that class is over by the time he finishes.' },
@@ -65,24 +65,24 @@
   ]
   // 駄菓子屋のおばちゃんのひとこと
   const SHOP = {
-    ja: { hi: ['はい、10円ね。好きなの1枚とって', 'どれにする？よう見て選び', 'はいよ、1枚どうぞ'], c: ['3等やね。こういう人、おるおる', 'はい3等。ようおる人や'], b: ['おっ、2等。ええやん', '2等！ちょっと珍しい人やね'], a: ['1等や！ええ人引いたな', 'あらまあ1等。大事にし'], s: ['特賞！おばちゃんも初めて見たわ', 'と、特賞や……！'], out: ['10円玉、もう無いね。また来てや', 'おしまい。ええ人おった？'] },
-    en: { hi: ['Ten yen, thank you. Pick any one', 'Which one? Take your time', 'Here you go, pick one'], c: ['3rd prize. We all know someone like this', '3rd. Plenty of those around'], b: ['Ooh, 2nd prize. Not bad', '2nd! A bit of a rare one'], a: ['1st prize! You got a good one', 'Oh my, 1st. Take good care of it'], s: ['Grand prize! Even I have never seen one', 'G-grand prize...!'], out: ['No more ten-yen coins. Come again', 'All done. Find anyone good?'] },
+    ja: { hi: ['はい、10円ね。ハンドル回してや', 'ガチャガチャ回し。何が出るかな', 'はいよ、1回どうぞ'], c: ['Nやね。こういう人、おるおる', 'はいN。ようおる人や'], b: ['おっ、R。ええやん', 'R！ちょっと珍しい人やね'], a: ['SRや！ええ人出たな', 'あらまあSR。大事にし'], s: ['シークレット！おばちゃんも初めて見たわ', 'し、シークレットや……！'], out1: ['ほい、出てきたで。開けてみ', 'コロンって出たな。開けてみ'], gold: ['……金色のカプセル？', 'あら、金色やん！'], out: ['10円玉、もう無いね。また来てや', 'おしまい。ええ人おった？'] },
+    en: { hi: ['Ten yen, thank you. Give the handle a turn', 'Turn it and see who comes out', 'Here you go, one turn'], c: ['N. We all know someone like this', 'N. Plenty of those around'], b: ['Ooh, an R. Not bad', 'R! A bit of a rare one'], a: ['SR! You got a good one', 'Oh my, an SR. Take good care of it'], s: ['A secret! Even I have never seen one', 'S-secret...!'], out1: ['There it is. Open it up', 'Plop. Go on, open it'], gold: ['...A gold capsule?', 'Oh my, a gold one!'], out: ['No more ten-yen coins. Come again', 'All done. Find anyone good?'] },
   }
   const UI = {
     ja: {
-      t1: '一般人', t2: 'ガチャ', series: '駄菓子屋の当てくじ', sub: 'くじを1枚めくると、そのへんの人が出てくる。', start: 'くじを引く', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: 'くじを並べています',
-      how: ['10円玉が10枚。1枚で、台紙のくじを1枚引ける', '引いたくじは、指で上にめくる', '出てくるのは、そのへんにいそうな50人。3等・2等・1等・特賞', '図鑑はこの端末に残る'],
-      note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', shop: '駄菓子屋のおばちゃん', pick: 'くじを1枚えらぶ', peel: '上にめくる', next: '次のくじ', toEnd: '結果を見る', newTag: 'NEW',
+      t1: '一般人', t2: 'ガチャ', series: '駄菓子屋のガチャガチャ', sub: 'ハンドルを回すと、そのへんの人が出てくる。', start: 'ガチャを回す', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: 'カプセルを詰めています',
+      how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな50人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
+      note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう1回まわす', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の当たり', again: 'もう一回', other: '他のバカゲーも遊ぶ', got: '{a}人中 {b}人', locked: '？', back: '戻る',
-      share: '一般人ガチャで{r}の「{n}」を引いた。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
+      share: '一般人ガチャで{r}の「{n}」が出た。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
     },
     en: {
-      t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop lottery', sub: 'Peel a lottery slip and meet someone you have definitely seen before.', start: 'Draw', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Setting out the slips',
-      how: ['You have ten 10-yen coins. One coin draws one slip from the board', 'Peel the slip upward with your finger', 'Out comes one of 50 folks you have seen around. 3rd, 2nd, 1st or Grand prize', 'Your album stays on this device'],
-      note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', shop: 'Candy shop lady', pick: 'Pick a slip', peel: 'Peel it up', next: 'Next slip', toEnd: 'See results', newTag: 'NEW',
+      t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop capsule machine', sub: 'Turn the handle and out comes someone you have definitely seen before.', start: 'Turn', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Filling the capsules',
+      how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 50 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
+      note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Turn again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s prizes', again: 'Play again', other: 'More silly games', got: '{b} of {a}', locked: '?', back: 'Back',
-      share: 'I pulled "{n}" ({r}) in Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',
+      share: 'I got "{n}" ({r}) from Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',
     },
   }
-  root.IG_DATA = { RARS, PEOPLE, SHOP, UI, COINS: 10, SLIPS: 30 }
+  root.IG_DATA = { RARS, PEOPLE, SHOP, UI, COINS: 10 }
 })(typeof window !== 'undefined' ? window : globalThis)

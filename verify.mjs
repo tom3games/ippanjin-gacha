@@ -33,27 +33,31 @@ const fit = q => q.evaluate(() => {
   const H = innerHeight, W = document.documentElement.clientWidth, de = document.documentElement, over = []
   if (de.scrollHeight > H + 1) over.push('page:' + de.scrollHeight)
   if (de.scrollWidth > W + 1) over.push('width:' + de.scrollWidth)
-  for (const el of document.querySelectorAll('main:not([hidden]) button,main:not([hidden]) .tsign,#board,#cardOv:not([hidden]) button,#cardOv:not([hidden]) .card,main:not([hidden]) .sheet,#peelOv:not([hidden]) #bigSlip')) {
+  for (const el of document.querySelectorAll('main:not([hidden]) button,main:not([hidden]) .tsign,#machine,#cardOv:not([hidden]) button,#cardOv:not([hidden]) .card,main:not([hidden]) .sheet,#capOv:not([hidden]) #bigCap')) {
     if (!el.offsetParent || el.closest('#zGrid')) continue
     const r = el.getBoundingClientRect(); if (r.bottom > H + 1 || r.top < -1 || r.right > W + 1 || r.left < -1) over.push((el.id || el.className) + ':' + Math.round(r.top) + '-' + Math.round(r.bottom))
   }
   return { H, over: over.slice(0, 6) }
 })
-// くじを本物の指（マウス）で押して、上にめくる
-async function takeAndPeel(p, i, mode = 'drag') {
-  const s = await p.evaluate(i => ig.slipXY(i), i)
-  await p.mouse.click(s.x, s.y); await p.waitForSelector('#peelOv:not([hidden])', { timeout: 3000 })
-  const q = await p.evaluate(() => ig.peelXY())
-  if (mode === 'tap') await p.mouse.click(q.x, q.y)
-  else { await p.mouse.move(q.x, q.y); await p.mouse.down(); for (let k = 1; k <= 10; k++) { await p.mouse.move(q.x, q.y - q.h * 0.08 * k); await p.waitForTimeout(16) } await p.mouse.up() }
-  await p.waitForSelector('#cardOv:not([hidden])', { timeout: 6000 })
+// ハンドルを本物の指（マウス）で時計回りに回し（tap なら押すだけ）、出てきたカプセルを押して開ける
+async function turnKnob(p, frac = 1.15) {
+  const k = await p.evaluate(() => ig.knobXY()), r = k.R * 0.7, n = Math.round(frac * 36)
+  await p.mouse.move(k.x + r, k.y); await p.mouse.down()
+  for (let i = 1; i <= n; i++) { const a = i / 36 * Math.PI * 2; await p.mouse.move(k.x + Math.cos(a) * r, k.y + Math.sin(a) * r); await p.waitForTimeout(12) }
+  await p.mouse.up()
+}
+async function turnAndOpen(p, mode = 'drag') {
+  if (mode === 'tap') { const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y) } else await turnKnob(p)
+  await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await p.waitForTimeout(80)
+  const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])', { timeout: 3000 })
+  const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y)
+  await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 })
 }
 async function playOut(p) {
   for (let k = 0; k < 40; k++) {
     if (await p.isVisible('#vEnd')) return
     if (await p.isVisible('#cardOv')) { await p.click('#bNext'); await p.waitForTimeout(60); continue }
-    const i = await p.evaluate(() => ig.st.board.findIndex(s => !s.used))
-    await takeAndPeel(p, i, 'tap')
+    await turnAndOpen(p, 'tap')
   }
 }
 
@@ -69,7 +73,7 @@ await t('拡大止め・OGP 一式', async () => {
   const r = await p.evaluate(() => ({ vp: document.querySelector('meta[name=viewport]').content, og: ['og:title', 'og:description', 'og:image', 'og:url'].every(k => document.querySelector(`meta[property="${k}"]`)), tw: !!document.querySelector('meta[name="twitter:card"]'), ta: getComputedStyle(document.documentElement).touchAction }))
   expect(/maximum-scale=1/.test(r.vp) && /user-scalable=no/.test(r.vp) && r.og && r.tw && /manipulation/.test(r.ta), JSON.stringify(r))
 })
-await t('等級: 割合どおり・全員が出る・特賞は左右差を気にするグラドルだけ・サラリーマンは「家族のために働くスーパーマン」', async () => {
+await t('等級: 割合どおり・全員が出る・シークレットは左右差を気にするグラドルだけ・サラリーマンは「家族のために働くスーパーマン」', async () => {
   const r = await p.evaluate(() => { const st = ig.G.newRound(7), c = {}, who = {}; for (let i = 0; i < 200000; i++) { const b = ig.G.prize(st.r); c[b.k] = (c[b.k] || 0) + 1; who[b.id] = 1 } return { c, n: Object.keys(who).length, all: ig.D.PEOPLE.length, s: ig.D.PEOPLE.filter(x => x.r === 's').map(x => x.id), sato: ig.D.PEOPLE.find(x => x.id === 'c21').d } })
   const pct = k => r.c[k] / 2000
   expect(Math.abs(pct('c') - 55) < 1 && Math.abs(pct('b') - 28) < 1 && Math.abs(pct('a') - 13) < 1 && Math.abs(pct('s') - 4) < 0.5 && r.n === r.all && r.s.join() === 'c43' && r.sato.startsWith('いつも家族のために働くスーパーマン') && r.all === 50, JSON.stringify(r))
@@ -80,36 +84,40 @@ await t('スタート画面: 3枚の写真が題名とボタンの間に収ま�
   const r = await p.evaluate(() => { const h = document.querySelector('.tsign').getBoundingClientRect(), b = document.querySelector('.tBottom').getBoundingClientRect(); const fs = [...document.querySelectorAll('#fan i')].map(e => e.getBoundingClientRect()); return { ok: fs.every(f => f.top >= h.bottom - 2 && f.bottom <= b.top + 2 && f.width > 60), hb: Math.round(h.bottom), bt: Math.round(b.top), f: fs.map(f => [Math.round(f.top), Math.round(f.bottom)]) } })
   expect(r.ok, JSON.stringify(r))
 })
-await t('くじを本物の指で押して、上にめくるとカードが出る（10円玉が1枚減る）', async () => {
+await t('ハンドルを本物の指で1周まわすとカプセルが出て、押して開けるとカードが出る（10円玉が1枚減る）', async () => {
   await p.click('#bStart'); await p.waitForTimeout(300); await p.screenshot({ path: ROOT + '/shots/v-play.png' })
-  await takeAndPeel(p, 7, 'drag'); await p.waitForTimeout(400); await p.screenshot({ path: ROOT + '/shots/v-card.png' })
-  const r = await p.evaluate(() => ({ coins: ig.st.coins, used: ig.st.board.filter(s => s.used).length, own: Object.keys(ig.own).length, name: document.querySelector('#cardBox h3').textContent, ph: getComputedStyle(document.querySelector('#cardBox .ph')).backgroundImage, d: document.querySelector('#cardBox p').textContent }))
-  expect(r.coins === 9 && r.used === 1 && r.own === 1 && r.name && /img\/\w+\.webp/.test(r.ph) && r.d, JSON.stringify(r)); return r.name
+  await turnKnob(p); await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await p.waitForTimeout(700); await p.screenshot({ path: ROOT + '/shots/v-capsule.png' })
+  const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); await p.waitForTimeout(450); await p.screenshot({ path: ROOT + '/shots/v-open.png' })
+  const big = await p.evaluate(() => { const r = document.querySelector('#bigCap .t').getBoundingClientRect(), bg = getComputedStyle(document.querySelector('#bigCap .t')).backgroundImage; return { h: Math.round(r.height), bg: /radial-gradient/.test(bg) } }); expect(big.h > 60 && big.bg, '大きいカプセルが見えない ' + JSON.stringify(big))
+  const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(400); await p.screenshot({ path: ROOT + '/shots/v-card.png' })
+  const r = await p.evaluate(() => ({ coins: ig.st.coins, own: Object.keys(ig.own).length, name: document.querySelector('#cardBox h3').textContent, ph: getComputedStyle(document.querySelector('#cardBox .ph')).backgroundImage, d: document.querySelector('#cardBox p').textContent }))
+  expect(r.coins === 9 && r.own === 1 && r.name && /img\/\w+\.webp/.test(r.ph) && r.d, JSON.stringify(r)); return r.name
 })
-await t('めくりかけで離すと戻る（めくれない）', async () => {
+await t('半周で離すと出ない・続きから回すと出る（逆向きには回らない）', async () => {
   await p.click('#bNext'); await p.waitForTimeout(100)
-  const s = await p.evaluate(() => ig.slipXY(3)); await p.mouse.click(s.x, s.y); await p.waitForSelector('#peelOv:not([hidden])')
-  const q = await p.evaluate(() => ig.peelXY()); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x, q.y - q.h * 0.15, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(500)
-  const r = await p.evaluate(() => ({ peel: !document.querySelector('#peelOv').hidden, card: !document.querySelector('#cardOv').hidden }))
-  expect(r.peel && !r.card, JSON.stringify(r))
-  await p.mouse.click(q.x, q.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 6000 }); await p.click('#bNext')
+  await turnKnob(p, 0.5); await p.waitForTimeout(400)
+  const a = await p.evaluate(() => ({ coins: ig.st.coins, cap: !!ig.capXY() }))
+  const k = await p.evaluate(() => ig.knobXY()), rr = k.R * 0.7; await p.mouse.move(k.x + rr, k.y); await p.mouse.down(); for (let i = 1; i <= 18; i++) { const an = -i / 36 * Math.PI * 2; await p.mouse.move(k.x + Math.cos(an) * rr, k.y + Math.sin(an) * rr) } await p.mouse.up(); await p.waitForTimeout(300)
+  const b = await p.evaluate(() => ({ coins: ig.st.coins, cap: !!ig.capXY() }))
+  await turnKnob(p, 0.7); await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 })
+  const c = await p.evaluate(() => ({ coins: ig.st.coins }))
+  expect(a.coins === 9 && !a.cap && b.coins === 9 && !b.cap && c.coins === 8, JSON.stringify({ a, b, c }))
 })
-await t('使ったくじは押せない・めくっている間は他のくじが押せない', async () => {
-  const before = await p.evaluate(() => ig.st.coins)
-  const s = await p.evaluate(() => ig.slipXY(7)); await p.mouse.click(s.x, s.y); await p.waitForTimeout(200)
-  const r = await p.evaluate(() => ({ coins: ig.st.coins, ov: !document.querySelector('#peelOv').hidden }))
-  expect(r.coins === before && !r.ov, JSON.stringify(r))
+await t('カプセルを開けるまでハンドルは回らない', async () => {
+  const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y); await p.waitForTimeout(1300); await turnKnob(p); await p.waitForTimeout(300)
+  const r = await p.evaluate(() => ({ coins: ig.st.coins })); expect(r.coins === 8, JSON.stringify(r))
+  const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await p.click('#bNext')
 })
-await t('等級ごとの出方: 特賞は「特賞」の大当たり（紙吹雪・ベル）の後にカード', async () => {
-  await p.evaluate(() => { ig.fast(true); const s = ig.st.board.find(s => !s.used); s.prize = { k: 's', id: 'c43' } })
-  const i = await p.evaluate(() => ig.st.board.findIndex(s => !s.used && s.prize.k === 's'))
+await t('等級ごとの出方: シークレットは金のカプセル→「シークレット！」の大当たり（紙吹雪・ベル）の後にカード', async () => {
+  await p.evaluate(() => { ig.fast(true); window.__igForce = { k: 's', id: 'c43' } })
   const bell0 = await p.evaluate(() => ig.played.bell || 0)
-  const sxy = await p.evaluate(i => ig.slipXY(i), i); await p.mouse.click(sxy.x, sxy.y); await p.waitForSelector('#peelOv:not([hidden])')
-  const q = await p.evaluate(() => ig.peelXY()); await p.mouse.click(q.x, q.y)
+  const k = await p.evaluate(() => ig.knobXY()); await p.mouse.click(k.x, k.y); await p.waitForFunction(() => ig.capXY(), null, { timeout: 6000 })
+  const gold = await p.evaluate(() => getComputedStyle(document.querySelector('#outCap')).getPropertyValue('--c').trim())
+  const c = await p.evaluate(() => ig.capXY()); await p.mouse.click(c.x, c.y); await p.waitForSelector('#capOv:not([hidden])'); const b = await p.evaluate(() => ig.bigXY()); await p.mouse.click(b.x, b.y)
   await p.waitForSelector('#atari:not([hidden])', { timeout: 3000 }); const at = await p.evaluate(() => ({ t: document.querySelector('#atariT').textContent, kami: document.querySelectorAll('#kami i').length }))
   await p.waitForSelector('#cardOv:not([hidden])', { timeout: 6000 })
-  const r = await p.evaluate(() => ({ cls: document.querySelector('#cardBox .card').className, d: document.querySelector('#cardBox p').textContent, bell: ig.played.bell }))
-  expect(at.t === '特賞' && at.kami >= 40 && /card s/.test(r.cls) && /左右差/.test(r.d) && r.bell - bell0 >= 12, JSON.stringify({ at, r }))
+  const r = await p.evaluate(() => ({ cls: document.querySelector('#cardBox .card').className, d: document.querySelector('#cardBox p').textContent, rk: document.querySelector('#cardBox .rk').textContent, bell: ig.played.bell }))
+  expect(gold === '#e0b43a' && at.t === 'シークレット！' && at.kami >= 40 && /card s/.test(r.cls) && r.rk === 'シークレット' && /左右差/.test(r.d) && r.bell - bell0 >= 12, JSON.stringify({ gold, at, r }))
   await p.evaluate(() => ig.fast(false)); await p.screenshot({ path: ROOT + '/shots/v-card-s.png' }); await p.click('#bNext')
 })
 await t('最後まで引くと結果（本日の当たり・一番の当たり・10枚）', async () => {
@@ -124,7 +132,7 @@ await t('結果の画像（1080x1350 の JPEG）が結果画面を出した時�
 })
 await t('共有の文に一番の当たり（架空の人）の名前と等級', async () => {
   const r = await p.evaluate(async () => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPost').click(); await new Promise(r => setTimeout(r, 300)); window.open = o; return got[0] })
-  expect(/一般人ガチャで(3等|2等|1等|特賞)の「.+」を引いた。/.test(r) && /tom3games\.com\/play\/ippanjin-gacha/.test(r), r)
+  expect(/一般人ガチャで(N|R|SR|シークレット)の「.+」が出た。/.test(r) && /tom3games\.com\/play\/ippanjin-gacha/.test(r), r)
 })
 await t('図鑑: 引いた人は写真と回数・まだの人は ？・重ならない', async () => {
   await p.click('#bZukan2'); await p.waitForTimeout(300); await p.screenshot({ path: ROOT + '/shots/v-zukan.png' })
@@ -132,9 +140,9 @@ await t('図鑑: 引いた人は写真と回数・まだの人は ？・重な�
   expect(r.n === r.all && r.own === r.want && r.ov === 0, JSON.stringify(r))
   await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])'); const b = await p.textContent('#bNext'); await p.click('#bNext'); expect(b === 'とじる', b)
 })
-await t('音: 録音素材が鳴っている（10円玉・めくる・カード）・実際には無音', async () => {
+await t('音: 録音素材が鳴っている（10円玉・ガチャガチャ・カプセル・カード）・実際には無音', async () => {
   const r = await p.evaluate(() => ({ p: ig.played, m: window.__muteOk && window.__muteOk() }))
-  expect(r.p.coin > 0 && r.p.peel > 0 && (r.p.card > 0 || r.p.open > 0) && r.m, JSON.stringify(r))
+  expect(r.p.coin > 0 && r.p.pop > 0 && r.p.rattle > 0 && r.p.drop > 0 && (r.p.card > 0 || r.p.open > 0) && r.m, JSON.stringify(r))
 })
 await t('図鑑は開き直しても残る', async () => {
   const n = await p.evaluate(() => Object.keys(ig.own).length)
@@ -147,7 +155,7 @@ await t('英語: 画面の文字が英語・紹介文も英語', async () => {
   await p.click('#bZukan'); await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])')
   const c = await p.evaluate(() => [document.querySelector('#cardBox h3').textContent, document.querySelector('#cardBox p').textContent, document.querySelector('#cardBox .rk').textContent].join('|'))
   await p.click('#bNext'); await p.click('#bZBack'); await p.click('#bLang')
-  expect(a[0] === 'Draw' && !/[ぁ-んァ-ン一-龠]/.test(a.join('') + c), a.join('|') + ' / ' + c); return c
+  expect(a[0] === 'Turn' && !/[ぁ-んァ-ン一-龠]/.test(a.join('') + c), a.join('|') + ' / ' + c); return c
 })
 await t('遊ぶ画面では言語ボタンを隠す', async () => {
   await p.click('#bStart'); await p.waitForTimeout(200); const h = await p.evaluate(() => document.querySelector('#bLang').hidden); expect(h, h)
@@ -162,8 +170,9 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   views.title = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-title.png` })
   await q.click('#bHow'); views.how = await fit(q); await q.click('#howBtn')
   await q.click('#bStart'); await q.waitForTimeout(250); views.play = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-play.png` })
-  const s = await q.evaluate(() => ig.slipXY(0)); await q.mouse.click(s.x, s.y); await q.waitForSelector('#peelOv:not([hidden])'); views.peel = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-peel.png` })
-  const pq = await q.evaluate(() => ig.peelXY()); await q.mouse.click(pq.x, pq.y); await q.waitForSelector('#cardOv:not([hidden])', { timeout: 6000 }); await q.waitForTimeout(500)
+  const k = await q.evaluate(() => ig.knobXY()); await q.mouse.click(k.x, k.y); await q.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await q.waitForTimeout(700); views.capsule = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-capsule.png` })
+  const cq = await q.evaluate(() => ig.capXY()); await q.mouse.click(cq.x, cq.y); await q.waitForSelector('#capOv:not([hidden])'); views.open = await fit(q)
+  const bq = await q.evaluate(() => ig.bigXY()); await q.mouse.click(bq.x, bq.y); await q.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 }); await q.waitForTimeout(500)
   views.card = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-card.png` })
   await q.evaluate(() => ig.fast(true)); await playOut(q); await q.waitForSelector('#vEnd:not([hidden])'); await q.waitForTimeout(300); views.end = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-end.png` })
   await q.click('#bZukan2'); views.zukan = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-zukan.png` })
@@ -181,10 +190,11 @@ await browser.close()
 
 // WebKit（iPhone 相当）
 const wb = await webkit.launch(), wp = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
-await t('WebKit: タップで始めて、くじをタップしてめくれる', async () => {
+await t('WebKit: タップで始めて、ハンドルを押してカプセルを開けられる', async () => {
   await wp.tap('#bStart'); await wp.waitForTimeout(300)
-  const s = await wp.evaluate(() => ig.slipXY(2)); await wp.touchscreen.tap(s.x, s.y); await wp.waitForSelector('#peelOv:not([hidden])', { timeout: 3000 })
-  const q = await wp.evaluate(() => ig.peelXY()); await wp.touchscreen.tap(q.x, q.y); await wp.waitForSelector('#cardOv:not([hidden])', { timeout: 6000 })
+  const k = await wp.evaluate(() => ig.knobXY()); await wp.touchscreen.tap(k.x, k.y); await wp.waitForFunction(() => ig.capXY(), null, { timeout: 6000 }); await wp.waitForTimeout(100)
+  const c = await wp.evaluate(() => ig.capXY()); await wp.touchscreen.tap(c.x, c.y); await wp.waitForSelector('#capOv:not([hidden])', { timeout: 3000 })
+  const b = await wp.evaluate(() => ig.bigXY()); await wp.touchscreen.tap(b.x, b.y); await wp.waitForSelector('#cardOv:not([hidden])', { timeout: 8000 })
   expect(await wp.evaluate(() => ig.st.coins === 9))
 })
 await t('WebKit: 2本指の touchmove を止める', async () => {

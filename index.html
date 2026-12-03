@@ -5,17 +5,17 @@
 <script id="ghMove">if(location.hostname==='tom3games.github.io'){location.replace('https://tom3games.com/play/ippanjin-gacha/'+location.search+location.hash)}</script>
 <link rel="canonical" href="https://tom3games.com/play/ippanjin-gacha/">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>一般人ガチャ | 駄菓子屋の当てくじで、そのへんの人を集める</title>
-<meta name="description" content="駄菓子屋の当てくじをめくると、そのへんにいそうな人が出てくるガチャ。早弁が遅すぎる田中くん、家族のために働くスーパーマン。3等から特賞まで50人。無料・スマホのブラウザで遊べる。">
+<title>一般人ガチャ | 駄菓子屋のガチャガチャで、そのへんの人を集める</title>
+<meta name="description" content="駄菓子屋のガチャガチャを回すと、そのへんにいそうな人が出てくる。早弁が遅すぎる田中くん、家族のために働くスーパーマン。Nからシークレットまで50人。無料・スマホのブラウザで遊べる。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="一般人ガチャ">
-<meta property="og:description" content="駄菓子屋の当てくじをめくると、そのへんの人が出てくる。">
-<meta property="og:image" content="https://tom3games.com/play/ippanjin-gacha/og.png?v=3">
+<meta property="og:description" content="駄菓子屋のガチャガチャを回すと、そのへんの人が出てくる。">
+<meta property="og:image" content="https://tom3games.com/play/ippanjin-gacha/og.png?v=4">
 <meta property="og:url" content="https://tom3games.com/play/ippanjin-gacha/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="一般人ガチャ">
-<meta name="twitter:description" content="駄菓子屋の当てくじをめくると、そのへんの人が出てくる。">
-<meta name="twitter:image" content="https://tom3games.com/play/ippanjin-gacha/og.png?v=3">
+<meta name="twitter:description" content="駄菓子屋のガチャガチャを回すと、そのへんの人が出てくる。">
+<meta name="twitter:image" content="https://tom3games.com/play/ippanjin-gacha/og.png?v=4">
 <meta name="theme-color" content="#3b2414">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none
 #corner button{height:36px;min-width:40px;padding:0 9px;background:rgba(40,22,10,.78);color:#fff;font-weight:900;font-size:13px;border-radius:5px;display:flex;align-items:center;justify-content:center}
 #corner svg{width:20px;height:20px;fill:currentColor}
 
-/* タイトル: 当てくじの台紙の頭（黄色い紙に赤刷り） */
+/* タイトル: 駄菓子屋の黄色い貼り紙（赤刷り） */
 .tsign{position:relative;z-index:2;margin:calc(54px) auto 0;width:min(88%,380px);background:#f7e27a;border:3px solid var(--red);outline:2px solid #f7e27a;padding:10px 12px 12px;text-align:center;transform:rotate(-1.5deg);box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .tsign small{display:inline-block;font-weight:900;font-size:12px;color:#fff;background:var(--red);padding:2px 10px;letter-spacing:.15em}
 .tsign h1{font-family:'Zen Antique',serif;font-weight:400;color:var(--red);font-size:clamp(36px,11.5vw,56px);white-space:nowrap;line-height:1.05;margin-top:4px;letter-spacing:.02em}
@@ -55,7 +55,7 @@ html[lang=en] .tsign h1{font-size:clamp(28px,8.6vw,42px)}
 .tRow button{height:42px;padding:0 18px;background:var(--paper);border:2px solid var(--ink);font-weight:900;font-size:15px;border-radius:4px}
 #tNote{font-size:10.5px;color:#f6ecd2;text-align:center;text-shadow:0 1px 2px #000;line-height:1.4}
 
-/* 遊ぶ: 10円玉・おばちゃん・台紙 */
+/* 遊ぶ: 10円玉・おばちゃん */
 #hud{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 10px 0;padding-right:110px}
 #coins{display:flex;gap:3px;flex-wrap:wrap}
 #coins i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0b98a,#b8693a 60%,#7a3f1c);box-shadow:inset 0 0 0 2px #8a4a24,0 1px 2px rgba(0,0,0,.4);position:relative}
@@ -63,32 +63,42 @@ html[lang=en] .tsign h1{font-size:clamp(28px,8.6vw,42px)}
 #coins i.used{opacity:.18;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
 #shop{position:relative;z-index:3;margin:8px 12px 0;align-self:flex-start;max-width:80%;background:#fffdf5;border:2px solid var(--ink);border-radius:4px;padding:6px 10px;font-weight:700;font-size:14px;min-height:36px}
 #shop::before{content:attr(data-who);display:block;font-size:10px;color:#8a6a50;font-weight:700}
-#boardWrap{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px 12px}
-#board{position:relative;width:min(100%,400px);max-height:100%;aspect-ratio:5/7.2;background:#f7e27a;border:3px solid var(--red);padding:8px;display:flex;flex-direction:column;box-shadow:0 10px 24px rgba(0,0,0,.45);transform:rotate(.6deg)}
-#board header{text-align:center;color:var(--red);font-family:'Zen Antique',serif;font-size:clamp(20px,6vw,26px);line-height:1.1}
-#board header small{display:block;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:11px;color:var(--ink);letter-spacing:.1em}
-#slips{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;margin-top:6px}
-.slip{position:relative;border-radius:2px;background:var(--sc,#f4a6b8);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.5);overflow:hidden}
-.slip::before{content:'';position:absolute;left:8%;right:8%;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 4px,transparent 4px 7px)}
-.slip::after{content:'くじ';position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:6%;font-weight:900;font-size:10px;color:rgba(43,29,18,.55)}
-.slip.used{background:transparent;box-shadow:inset 0 0 0 1px rgba(43,29,18,.25)}
-.slip.used::before{top:auto;bottom:0;height:24%;margin:0;left:0;right:0;background:var(--sc);clip-path:polygon(0 30%,10% 0,22% 40%,35% 5%,48% 35%,60% 0,74% 38%,86% 6%,100% 30%,100% 100%,0 100%)}
-.slip.used::after{content:''}
-html[lang=en] .slip::after{content:'SLIP';font-size:8.5px}
+/* ガチャガチャの機械（丸いケース・赤い胴・ハンドル・取り出し口） */
+#mWrap{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 0 12px}
+#machine{--w:min(74vw,300px,calc((100svh - 210px) / 1.7));width:var(--w);position:relative}
+.dome{position:relative;width:var(--w);height:var(--w);border-radius:50%;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.18),rgba(200,220,235,.32));border:7px solid #e3e6ea;box-shadow:inset 0 -14px 30px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.4);overflow:hidden;z-index:2}
+#caps{position:absolute;inset:0}
+#caps i{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;background:linear-gradient(var(--c) 0 50%,rgba(250,250,250,.95) 50%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.14),inset 0 -6px 8px rgba(0,0,0,.08)}
+.dome.shake #caps{animation:jig .11s linear infinite}
+@keyframes jig{0%{transform:translate(0,0)}25%{transform:translate(3px,-3px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
+.dome::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.8) 0 7%,transparent 18%),radial-gradient(circle at 72% 80%,rgba(255,255,255,.25) 0 6%,transparent 14%);pointer-events:none}
+.mbody{position:relative;margin:-9% auto 0;width:86%;height:calc(var(--w) * .74);background:linear-gradient(#dc3a2e,#a8221b);border-radius:12px 12px 6px 6px;box-shadow:0 8px 16px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.25);z-index:1}
+.plate{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#fff7dc;border:2px solid #7d140e;padding:1px 10px 3px;text-align:center;line-height:1.1;white-space:nowrap}
+.plate small{display:block;font-weight:900;font-size:10px;color:#7d140e}
+.plate b{font-family:'Zen Antique',serif;font-size:calc(var(--w) * .085);color:#c8281e;font-weight:400}
+#knob{position:absolute;left:10%;bottom:12%;width:calc(var(--w) * .3);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#dcdcdc 65%,#a9a9a9);box-shadow:0 3px 6px rgba(0,0,0,.45);touch-action:none;cursor:grab;transition:transform .2s}
+#knob i{position:absolute;left:50%;top:7%;bottom:7%;width:24%;margin-left:-12%;border-radius:9px;background:linear-gradient(90deg,#b5b5b5,#fff 50%,#b5b5b5);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.chute{position:absolute;right:9%;bottom:10%;width:34%;aspect-ratio:1.15;background:#2a0e0a;border-radius:10px 10px 4px 4px;box-shadow:inset 0 8px 12px rgba(0,0,0,.75)}
+#outCap{position:absolute;left:12%;right:12%;bottom:6%;aspect-ratio:1;border-radius:50%;cursor:pointer;padding:0}
+#outCap.in{animation:capIn .55s cubic-bezier(.3,1.5,.5,1) both,bob 1.2s .6s ease-in-out infinite}
+@keyframes capIn{from{transform:translateY(-80%) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.cap i{position:absolute;left:0;right:0;height:50%}
+.cap .t{top:0;background:radial-gradient(circle at 35% 40%,rgba(255,255,255,.55) 0 12%,transparent 30%),var(--c);border-radius:999px 999px 0 0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.cap .b{bottom:0;background:linear-gradient(rgba(255,255,255,.95),rgba(225,230,235,.95));border-radius:0 0 999px 999px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
 #finger{position:absolute;z-index:4;width:46px;pointer-events:none;animation:tap 1.4s ease-in-out infinite}
 @keyframes tap{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,-8px)}}
 
-/* めくる */
-#peelOv{position:fixed;inset:0;z-index:40;background:rgba(20,10,4,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;touch-action:none}
-#bigSlip{position:relative;width:min(62vw,240px);aspect-ratio:3/4.2;perspective:900px}
-#bigSlip .in{position:absolute;inset:0;background:#fffdf3;border:2px solid rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-#bigSlip .in b{font-family:'Zen Antique',serif;font-size:clamp(54px,18vw,78px);color:var(--red);line-height:1;transform:rotate(-8deg);border:4px solid var(--red);padding:2px 10px 6px;border-radius:6px;opacity:.92}
-#bigSlip .in b.s{color:#b8860b;border-color:#b8860b}
-#bigSlip .flap{position:absolute;inset:0;background:var(--sc,#f4a6b8);transform-origin:50% 0;box-shadow:0 6px 14px rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:18%;font-family:'Zen Antique',serif;font-size:44px;color:rgba(43,29,18,.55);backface-visibility:hidden}
-#bigSlip .flap::before{content:'';position:absolute;left:8%;right:8%;top:60%;height:3px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 6px,transparent 6px 10px)}
-#peelHint{color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
-#peelHint svg{width:22px;height:22px;fill:#fff;animation:up 1.1s ease-in-out infinite}
-@keyframes up{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
+/* カプセルを開ける */
+#capOv{position:fixed;inset:0;z-index:40;background:rgba(20,10,4,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:pointer}
+#bigCap{position:relative;width:min(56vw,220px);aspect-ratio:1;animation:capIn .4s cubic-bezier(.3,1.4,.5,1) both}
+#bigCap i{transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .5s .15s}
+#bigCap.open .t{transform:translateY(-60%) rotate(-28deg);opacity:0}
+#bigCap.open .b{transform:translateY(55%) rotate(12deg);opacity:0}
+#bigCap.s{filter:drop-shadow(0 0 22px rgba(255,210,90,.95))}
+#bigCap:not(.open){animation:capIn .4s cubic-bezier(.3,1.4,.5,1) both,wob 1.1s .4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
+#capHint{color:#fff;font-weight:900;font-size:16px}
 
 /* カード */
 #cardOv{position:fixed;inset:0;z-index:42;background:rgba(20,10,4,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 14px)}
@@ -112,7 +122,7 @@ html[lang=en] .slip::after{content:'SLIP';font-size:8.5px}
 @keyframes shine{0%{background-position:130% 0}60%,100%{background-position:-70% 0}}
 #bNext{min-width:200px;height:54px;padding:0 24px;background:var(--red);color:#fff;font-size:18px;font-weight:900;border-radius:6px;box-shadow:0 4px 0 #7d140e;position:relative;z-index:2}
 
-/* 大当たり（1等・特賞） */
+/* 大当たり（SR・シークレット） */
 #flash{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,244,200,.95),rgba(255,210,90,.4) 60%,transparent)}
 #flash.go{animation:fl .6s ease-out}
 @keyframes fl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
@@ -178,7 +188,7 @@ html[lang=en] .zc.no::after{content:'?'}
 </style>
 </head>
 <body>
-<div id="loading"><div class="coin"></div><p id="loadT">くじを並べています</p><div id="loadBar"><i></i></div></div>
+<div id="loading"><div class="coin"></div><p id="loadT">カプセルを詰めています</p><div id="loadBar"><i></i></div></div>
 
 <div id="corner"><button id="bLang" type="button" aria-label="Language">EN</button><button id="bMute" type="button" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
 
@@ -193,7 +203,10 @@ html[lang=en] .zc.no::after{content:'?'}
   <div class="bg"></div>
   <div id="hud"><div id="coins"></div></div>
   <div id="shop"></div>
-  <div id="boardWrap"><div id="board"><header><small id="bdS"></small><span id="bdT"></span></header><div id="slips"></div></div>
+  <div id="mWrap"><div id="machine">
+    <div class="dome"><div id="caps"></div></div>
+    <div class="mbody"><div class="plate"><small id="mPrice"></small><b id="mName"></b></div><div id="knob" role="button" tabindex="0"><i></i></div><div class="chute"><button id="outCap" class="cap" type="button" aria-label="capsule" hidden><i class="t"></i><i class="b"></i></button></div></div>
+  </div>
     <svg id="finger" hidden viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44c-4-3-9-9-10-13-1-3 2-5 4-3l4 4V10c0-2 1.5-3.5 3.5-3.5S25 8 25 10v10l9 2c3 .7 4.6 3 4.2 6L37 38c-.5 3-2 6-5 6z" fill="#fff" stroke="#2b1d12" stroke-width="2"/></svg></div>
 </main>
 
@@ -209,7 +222,7 @@ html[lang=en] .zc.no::after{content:'?'}
   <div id="zGrid"></div>
 </main>
 
-<div id="peelOv" hidden><div id="bigSlip"><div class="in"><b id="peelRk"></b></div><div class="flap" id="flap"><span id="flapT">くじ</span></div></div><div id="peelHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg><span id="peelT"></span></div></div>
+<div id="capOv" hidden><div id="bigCap" class="cap"><i class="t"></i><i class="b"></i></div><div id="capHint"><span id="capT"></span></div></div>
 <div id="cardOv" hidden><div id="rays"></div><div id="cardBox"></div><button id="bNext" type="button"></button></div>
 <div id="toast" hidden></div><div id="flash"></div><div id="atari" hidden><div id="kami"></div><div id="atariT"></div></div>
 <div class="ovl" id="how" hidden><div class="howBox"><h2 id="howT"></h2><ol id="howBody"></ol><small id="howNote"></small><small id="credits">音: Kenney・PWL・rubberduck・Vinrax・StarNinjas（CC0）、Wikimedia Commons（Public domain）</small><button id="howBtn" type="button"></button></div></div>
@@ -236,10 +249,10 @@ html[lang=en] .zc.no::after{content:'?'}
   },8000);
 })();
 </script>
-<script src="sfx.js?v=3"></script>
-<script src="data.js?v=3"></script>
-<script src="core.js?v=3"></script>
-<script src="game.js?v=3"></script>
-<script src="support.js?v=3" data-ja="駄菓子" data-en="a candy" data-ko="과자"></script>
+<script src="sfx.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="core.js?v=4"></script>
+<script src="game.js?v=4"></script>
+<script src="support.js?v=4" data-ja="駄菓子" data-en="a candy" data-ko="과자"></script>
 </body>
 </html>

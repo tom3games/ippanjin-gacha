@@ -103,6 +103,10 @@ await t('1回ごとの結果画面: 何回目・のこり・カード・もう1�
   const share = await p.evaluate(async () => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPostOne').click(); await new Promise(r => setTimeout(r, 400)); window.open = o; return got[0] || '' })
   expect(r.shown && r.t === '1回目の結果' && r.left === 'のこり 9回' && r.btn === 'もう1回まわす' && /Xでポスト/.test(r.post) && r.vis.every(Boolean) && r.img && r.img[0] === 1080 && r.img[1] === 1350 && /一般人ガチャで(N|R|SR|シークレット)の「.+」が出た。/.test(share) && /tom3games\.com\/play\/ippanjin-gacha/.test(share), JSON.stringify({ r, share: share.slice(0, 120) })); return r
 })
+await t('結果画面の箱が中身ではみ出さない（はみ出すと横丁の広告が出ない）', async () => {
+  const r = await p.evaluate(() => { const v = document.querySelector('#vResult'); return { sh: v.scrollHeight, ch: v.clientHeight, sw: v.scrollWidth, cw: v.clientWidth } })
+  expect(r.sh <= r.ch + 2 && r.sw <= r.cw + 2, JSON.stringify(r))
+})
 await t('半周で離すと出ない・続きから回すと出る（逆向きには回らない）', async () => {
   await p.click('#bAgain'); await p.waitForTimeout(100)
   await turnKnob(p, 0.5); await p.waitForTimeout(400)

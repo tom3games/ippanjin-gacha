@@ -41,7 +41,7 @@ window.__jsUp = true
     $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#tNote').textContent = u.note
     $('#mPrice').textContent = L === 'ja' ? '1回 10円' : '10 yen a turn'; $('#mName').textContent = L === 'ja' ? '一般人' : 'FOLKS'; $('#knob').setAttribute('aria-label', u.turn)
     $('#shop').dataset.who = u.shop; $('#capT').textContent = u.open
-    $('#bAgain').textContent = u.again; $('#bZukan2').textContent = u.zukan; $('#bOther').textContent = u.other
+    $('#bAgain').textContent = u.again; $('#bZukan2').textContent = u.zukan;
     $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#bHome').textContent = u.back; $('#loadT').textContent = u.load
     $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note
     $('#howBody').innerHTML = ''; for (const s of u.how) { const li = document.createElement('li'); li.textContent = s; $('#howBody').appendChild(li) }

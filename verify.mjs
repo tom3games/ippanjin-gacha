@@ -138,7 +138,7 @@ await t('等級ごとの出方: シークレットは金のカプセル→「シ
 await t('最後まで引くと結果（本日の当たり・一番の当たり・10枚）', async () => {
   await p.evaluate(() => ig.fast(true)); await playOut(p); await p.waitForSelector('#vEnd:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(300)
   await p.screenshot({ path: ROOT + '/shots/v-end.png' })
-  const r = await p.evaluate(() => ({ th: document.querySelectorAll('#thumbs i').length, best: document.querySelector('#best b')?.textContent, btn: ['#bAgain', '#bPost', '#bOther', '#bZukan2'].map(s => !!document.querySelector(s).offsetParent) }))
+  const r = await p.evaluate(() => ({ th: document.querySelectorAll('#thumbs i').length, best: document.querySelector('#best b')?.textContent, btn: ['#bAgain', '#bPost', '#bZukan2'].map(s => !!document.querySelector(s).offsetParent) }))
   expect(r.th === 10 && r.best && r.btn.every(Boolean), JSON.stringify(r))
 })
 await t('結果の画像（1080x1350 の JPEG）が結果画面を出した時にできている', async () => {

@@ -65,6 +65,19 @@
     // 2026-12-03 本人の追加依頼
     { id: 'c51', r: 'c', ja: 'スティックのりを奥まで戻して返す人', en: 'Returns the Glue Stick Fully Retracted', d: '借りたスティックのりを、奥までしまってから返してくる。次の人は、くるくる回すところから始まる。', de: 'Returns the borrowed glue stick twisted all the way down. The next person has to start by twisting it back up.' },
     { id: 'c52', r: 'b', ja: '昨日奥さんと喧嘩した人', en: 'Had a Fight with His Wife Last Night', d: '今日はお弁当が無い。カップ麺を見つめる理由は、誰も聞けない。', de: 'No packed lunch today. Nobody dares to ask why he is staring at a cup of instant noodles.' },
+    // 2026-12-04 本人「クスッと笑える瞬間の人を追加」
+    { id: 'c53', r: 'c', ja: '止まったエスカレーターでつまずく人', en: 'Trips on the Stopped Escalator', d: '止まったエスカレーターに乗った瞬間、体だけ前に進む。', de: 'Steps onto a stopped escalator and only his upper body keeps going.' },
+    { id: 'c54', r: 'b', ja: '改札で止められた人', en: 'Stopped at the Ticket Gate', d: '後ろに15人並んだ瞬間に、ピンポーンが鳴った。', de: 'The gate chimes shut just as fifteen people line up behind her.' },
+    { id: 'c55', r: 'c', ja: 'インカメで絶景を撮った人', en: 'Shot the View on the Selfie Camera', d: '絶景を撮ったつもりが、自分の驚いた顔が保存されていた。', de: 'Meant to shoot the view. Saved a photo of his own surprised face.' },
+    { id: 'c56', r: 'b', ja: '手を振り返した人', en: 'Waved Back by Mistake', d: '笑顔で手を振り返した。相手は後ろの人に振っていた。', de: 'Waved back with a big smile. She was waving at the person behind him.' },
+    { id: 'c57', r: 'c', ja: '「押す」のドアを引く人', en: 'Pulls the Push Door', d: '「押す」と書いてあるドアを、全力で引いている。', de: 'Pulling with all her might on a door marked PUSH.' },
+    { id: 'c58', r: 'c', ja: 'くしゃみが出ない人', en: 'The Sneeze That Will Not Come', d: 'くしゃみが出そうな顔のまま、もう10秒止まっている。', de: 'Frozen in almost-sneeze face for ten seconds and counting.' },
+    { id: 'c59', r: 'b', ja: '傘が裏返った人', en: 'Umbrella Turned Inside Out', d: '開いた瞬間に、傘が花のように咲いた。', de: 'The moment she opened it, the umbrella bloomed like a flower.' },
+    { id: 'c60', r: 'b', ja: 'エレベーターで知り合いと二人きりの人', en: 'Alone in the Elevator with an Acquaintance', d: '目的の階までの20秒が、人生で一番長い。', de: 'The twenty seconds to his floor are the longest of his life.' },
+    { id: 'c61', r: 'c', ja: '試食3回目の人', en: 'Third Free Sample', d: '3回目の試食で、店員さんと目が合った。', de: 'Reached for a third free sample and met the clerk\'s eyes.' },
+    { id: 'c62', r: 'b', ja: 'レジで財布が無いと気づいた人', en: 'No Wallet at the Register', d: 'レジに全部通してから、財布が無いことに気づいた。', de: 'Everything is scanned and bagged. That is when she notices there is no wallet.' },
+    { id: 'c63', r: 'c', ja: '猫にあいさつする人', en: 'Says Good Morning to the Cat', d: '毎朝あいさつしている。猫からの返事は、まだ無い。', de: 'Says good morning every day. The cat has yet to reply.' },
+    { id: 'c64', r: 'b', ja: '会議中に首がカクンとなった人', en: 'Head Nod in the Meeting', d: '首がカクンとなった音が、会議室に響いた。', de: 'The sound of his head nodding off echoed through the meeting room.' },
   ]
   // 駄菓子屋のおばちゃんのひとこと
   const SHOP = {
@@ -74,14 +87,14 @@
   const UI = {
     ja: {
       t1: '一般人', t2: 'ガチャ', series: '駄菓子屋のガチャガチャ', sub: 'ハンドルを回すと、そのへんの人が出てくる。', start: 'ガチャを回す', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: 'カプセルを詰めています',
-      how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな52人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
+      how: ['10円玉が10枚。1枚で1回まわせる', 'ハンドルを指でぐるっと1周まわすと、カプセルが出てくる。押しても回る', '出てきたカプセルを押して開ける', '出てくるのは、そのへんにいそうな64人。N・R・SR・シークレット', '図鑑はこの端末に残る'],
       note: '登場する人物とお店は、すべて架空の物です。実在の人・お店とは関係ありません。', req: '追加依頼はDMで（@ktomo_dev）', post: 'Xでポスト', shop: '駄菓子屋のおばちゃん', turn: 'ハンドルを回す', open: 'タップして開ける', next: 'もう1回まわす', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の当たり', again: 'もう一回', other: '他のバカゲーも遊ぶ', got: '{a}人中 {b}人', locked: '？', back: '戻る',
       share: '一般人ガチャで{r}の「{n}」が出た。', saved: '画像を保存しました。Xの投稿に添えてください', shareNone: '一般人ガチャを引いた。',
     },
     en: {
       t1: 'Random Folks', t2: 'Gacha', series: 'Candy shop capsule machine', sub: 'Turn the handle and out comes someone you have definitely seen before.', start: 'Turn', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Filling the capsules',
-      how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 52 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
+      how: ['You have ten 10-yen coins. One coin buys one turn', 'Turn the handle a full circle with your finger and a capsule drops. A tap turns it too', 'Tap the capsule to open it', 'Out comes one of 64 folks you have seen around. N, R, SR or Secret', 'Your album stays on this device'],
       note: 'Everyone and the shop are fictional. Any resemblance to real people or shops is coincidental.', req: 'Requests for new folks: DM @ktomo_dev', post: 'Post', shop: 'Candy shop lady', turn: 'Turn the handle', open: 'Tap to open', next: 'Turn again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s prizes', again: 'Play again', other: 'More silly games', got: '{b} of {a}', locked: '?', back: 'Back',
       share: 'I got "{n}" ({r}) from Random Folks Gacha.', saved: 'Image saved. Attach it to your post on X', shareNone: 'I played Random Folks Gacha.',

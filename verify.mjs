@@ -69,7 +69,7 @@ await t('古い iPhone（iOS 15）で起動しない書き方が無い（正規�
   const bad = readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f) && !/\.mjs$/.test(f)).filter(f => /\(\?<[=!]/.test(readFileSync(ROOT + '/' + f, 'utf8')))
   expect(bad.length === 0, bad.join(','))
 })
-await t('写真が全員分ある（人52人＋背景）', async () => {
+await t('写真が全員分ある（人64人＋背景）', async () => {
   const miss = await p.evaluate(() => ig.D.PEOPLE.map(x => x.id).concat(['bg'])) .then(ids => ids.filter(id => !existsSync(`${ROOT}/img/${id}.webp`)))
   expect(miss.length === 0, '無い: ' + miss.join(','))
   return { people: await p.evaluate(() => ig.D.PEOPLE.length) }
